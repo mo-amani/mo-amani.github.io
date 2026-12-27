@@ -4,62 +4,43 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Mo Amani, computational engineer</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Muhamad (Mo) Amani is a computational engineer and postdoctoral researcher at TU Delft, working on topology optimisation, 3D printing and natural fibre composites.">
+<meta name="description" content="Muhamad (Mo) Amani is a computational engineer, postdoctoral researcher at TU Delft and co-founder of SensiWeld, working on optimised structures, 3D printing and natural fibre composites.">
 <link rel="canonical" href="https://muhamadamani.github.io/">
 <meta property="og:title" content="Mo Amani, computational engineer"><meta property="og:type" content="website"><meta property="og:url" content="https://muhamadamani.github.io/">
-<meta property="og:description" content="Structures that carry the load with less carbon, and the ways to print them."><meta property="og:image" content="https://muhamadamani.github.io/assets/home/share.png"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#dcdfd6">
+<meta property="og:description" content="Muhamad (Mo) Amani is a computational engineer, postdoctoral researcher at TU Delft and co-founder of SensiWeld, working on optimised structures, 3D printing and natural fibre composites."><meta property="og:image" content="https://muhamadamani.github.io/assets/home/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon-180x180.png">
 <link rel="preload" href="/assets/home/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/home/data.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="/assets/home/home.css">
+<link rel="stylesheet" href="/assets/home/home.css?v=3">
 <script>document.documentElement.classList.add('js')</script>
-<script type="module" src="/assets/home/home.js"></script>
+<script type="module" src="/assets/home/site.js?v=3"></script>
 </head><body>
-<a class="skip" href="#research">Skip to research</a>
-<header class="nav"><a href="#top">Mo Amani</a><nav aria-label="Main"><a href="#research">Research</a><a href="#papers">Papers</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav></header>
-<main id="top">
-<section class="hero" id="hero">
-<canvas id="heroC" aria-hidden="true"></canvas>
-<h1>Mo Amani</h1>
-<div class="arch"><p class="lead">I design structures that carry more with less CO₂, then work out how to print them.</p><p>Computational engineer and postdoctoral researcher at TU Delft.</p></div>
-<p class="note" id="heroN">The bridge is an optimised design from my research. Every line is a fibre path. <span class="mouse">Move over it to see the strain, press to load it.</span><span class="touch">Touch it to load it.</span></p>
-</section>
-
-<section class="build" id="research" aria-labelledby="bt">
-<div class="stage" id="stage"><canvas id="buildC" aria-hidden="true"></canvas>
-<div class="tools" id="tools"><div class="pick" role="group" aria-label="Choose a design"><button data-d="c90" aria-pressed="false">66% carbon</button><button data-d="c100" aria-pressed="true">34% carbon</button><button data-d="c110" aria-pressed="false">13% carbon</button></div><p id="pickT" role="status"></p></div>
-<div class="legend" aria-hidden="true"><span><i class="k"></i>Carbon fibre</span><span><i class="b"></i>Bamboo fibre</span></div></div>
-<div class="steps">
-<article><p class="new">New paper, Materials &amp; Design, 2026</p><h2 id="bt">Design and three-dimensional printing of eco-efficient multimaterial structures</h2>
-<p>Carbon fibre is stiff but costly in CO₂. Bamboo fibre is gentler on the planet but softer. We let the computer decide where each one belongs.</p>
-<div class="acts"><a class="btn" href="https://doi.org/10.1016/j.matdes.2026.117611">Read the paper</a><a class="btn alt" href="https://shapingmatter.github.io/MMEcoTopOpt-website/">Project page</a></div></article>
-<article><h3>Put material where the load goes</h3><p>The solver starts from a solid grey block. It removes what does no work and picks carbon or bamboo for the rest, with the CO₂ of making each one as part of the goal.</p></article>
-<article><h3>Turn every fibre into line</h3><p>Fibres only help along their length, so their direction is optimised together with the layout. Each stick shows the angle the solver chose there.</p></article>
-<article><h3>Print it, layer by layer</h3><p>MM Eco Slith3r turns those directions into continuous paths for two nozzles. This is the toolpath generator I wrote for the project, and it is open source.</p><div class="acts"><a class="btn" href="https://github.com/Muhamadamani/MMEcoSlith3r">MM Eco Slith3r on GitHub</a></div></article>
-<article><h3>Then try to bend it</h3><p>We loaded the printed beams and mapped how they deformed. The measurements agreed closely with the simulation, shown here with the bending exaggerated.</p><p class="by">Muhamad Amani, Gustavo Asai, Chintan Jansari, Alex Luijten, Tanuj Agrawal, Jun Wu, Frédéric Lachaud, Joseph Morlier, Kunal Masania</p></article>
-</div></section>
-
-<section class="papers" id="papers" aria-labelledby="pt"><h2 id="pt">More papers</h2>
-<div class="grid">
-<article class="p weld"><canvas data-fig="weld" role="img" aria-label="Animation: a vibrating horn melts printed lignin between two pieces of wood"></canvas><p class="j">Advanced Science, 2025</p><h3><a href="https://doi.org/10.1002/advs.202507055">Enhancing the ultrasonic welding of wood using 3D printed lignin energy directors</a></h3><p class="txt">Wood joined in under two seconds. The ultrasonic vibration is focused by a thin pattern of 3D printed lignin, the energy director, which melts and locks the two surfaces together. Strength and wet durability are comparable to wood glue and epoxy, and the joint conducts, so it could sense strain. <span class="mouse">Move the horn along the joint to weld it.</span><span class="touch">Drag the horn along the joint to weld it.</span></p><p class="by"><b>Muhamad Amani</b>, Kathrin Weiland, Mark Ablonczy, Natalia Sofia Guevara-Sotelo, Ioannis Zygouris, Johan van Stuyvesant Meijen, Kunal Masania</p></article>
-<article class="p cam"><canvas data-fig="cam" role="img" aria-label="Animation: cameras inspect a 3D print and mark faults"></canvas><p class="j">Additive Manufacturing Letters, 2026</p><h3><a href="https://doi.org/10.1016/j.addlet.2026.100360">Multi-camera fault detection in fused filament fabrication printing</a></h3><p>Two side cameras and one at the nozzle watch a print as it happens. Fused neural networks tell 12 common errors apart, in as little as 220 milliseconds.</p><p class="by">Shanthalakshmi Kilambi, Aster Tournoy, <b>Muhamad Amani</b>, Jovana Jovanova, Barış Çağlar, Kunal Masania</p></article>
-<article class="p lat"><canvas data-fig="lat" role="img" aria-label="Animation: a lattice that grows wider when it is stretched"></canvas><p class="j">Communications Materials, 2022</p><h3><a href="https://doi.org/10.1038/s43246-022-00270-2">Deep learning for the rare-event rational design of 3D printed multi-material mechanical metamaterials</a></h3><p>Some lattices get wider when you stretch them. Deep learning finds the rare mixes of hard and soft material that do this and stay stiff.</p><p class="by">Helda Pahlavani, <b>Muhamad Amani</b>, Mauricio Cruz Saldívar, Jie Zhou, Mohammad Javad Mirzaali, Amir Abbas Zadpoor</p></article>
-<article class="p fun"><canvas data-fig="fun" role="img" aria-label="Animation: fungal threads grow and carry pulses"></canvas><p class="j">Global Challenges, 2024</p><h3><a href="https://doi.org/10.1002/gch2.202400104">Harnessing fungi signaling in living composites</a></h3><p>A review of how fungi sense and signal, and how living materials could use that to monitor their surroundings.</p><p class="by">Sarah Schyck, Pietro Marchese, <b>Muhamad Amani</b>, Mark Ablonczy, Linde Spoelstra, Mitchell Jones, Yaren Bathaei, Alexander Bismarck, Kunal Masania</p></article>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><a href="/">Mo Amani</a><nav aria-label="Main"><a href="/#papers">Papers</a><a href="/sensiweld/">SensiWeld</a><a href="/#experience">Experience</a><a href="#contact">Contact</a></nav></header>
+<main id="main">
+<section class="hero" id="hero"><canvas id="heroC" aria-hidden="true"></canvas>
+<div class="intro"><h1>Mo <br>Amani</h1><p class="lead">I design materials and structures one fibre at a time.</p><p>Computational engineer, postdoctoral researcher at TU Delft and co-founder of <a href="/sensiweld/">SensiWeld</a>.</p></div>
+<div class="forms" role="group" aria-label="Rearrange the fibres"><button data-form aria-pressed="true">Ribbon</button><button data-form aria-pressed="false">Beam</button><button data-form aria-pressed="false">Lattice</button><button data-form aria-pressed="false">Mycelium</button></div></section>
+<section class="papers" id="papers" aria-labelledby="pt"><h2 id="pt">Papers</h2><div class="grid">
+<article class="p beam"><a class="shot" href="/papers/eco-efficient-structures/" tabindex="-1" aria-hidden="true"><canvas data-fig="beam" style="view-transition-name:fig-beam"></canvas></a><p class="j">Materials &amp; Design, 2026</p><h3><a href="/papers/eco-efficient-structures/">Carbon where it counts, bamboo everywhere else.</a></h3><p>Design and three-dimensional printing of eco-efficient multimaterial structures</p></article>
+<article class="p weld"><a class="shot" href="/papers/lignin-welding/" tabindex="-1" aria-hidden="true"><canvas data-fig="weld" style="view-transition-name:fig-weld"></canvas></a><p class="j">Advanced Science, 2025</p><h3><a href="/papers/lignin-welding/">Wood, joined with its own glue in under two seconds.</a></h3><p>Enhancing the ultrasonic welding of wood using 3D printed lignin energy directors</p></article>
+<article class="p cam"><a class="shot" href="/papers/print-fault-detection/" tabindex="-1" aria-hidden="true"><canvas data-fig="cam" style="view-transition-name:fig-cam"></canvas></a><p class="j">Additive Manufacturing Letters, 2026</p><h3><a href="/papers/print-fault-detection/">A 3D printer that notices its own mistakes.</a></h3><p>Multi-camera fault detection in fused filament fabrication printing</p></article>
+<article class="p lat"><a class="shot" href="/papers/metamaterials/" tabindex="-1" aria-hidden="true"><canvas data-fig="lat" style="view-transition-name:fig-lat"></canvas></a><p class="j">Communications Materials, 2022</p><h3><a href="/papers/metamaterials/">Pull it, and it gets wider.</a></h3><p>Deep learning for the rare-event rational design of 3D printed multi-material mechanical metamaterials</p></article>
+<article class="p fun"><a class="shot" href="/papers/fungal-signalling/" tabindex="-1" aria-hidden="true"><canvas data-fig="fun" style="view-transition-name:fig-fun"></canvas></a><p class="j">Global Challenges, 2024</p><h3><a href="/papers/fungal-signalling/">Materials that could feel their surroundings.</a></h3><p>Harnessing fungi signaling in living composites</p></article>
 </div>
 <a class="thesis" href="https://doi.org/10.4233/uuid:8a3ece8a-2d54-48e7-bedb-0e0b664f4ef0"><span>PhD thesis, TU Delft, 2026</span><strong>Shaping sustainable self-sensing structures</strong><span>Eco-efficient joining and multi-material 3D printing</span></a>
 <p class="all"><a href="https://scholar.google.com/citations?user=l0rNYxUAAAAJ&amp;hl=en">See everything on Google Scholar</a></p></section>
-
+<section class="sw" id="sensiweld"><canvas data-fig="weave" style="view-transition-name:fig-weave" aria-hidden="true"></canvas><div><p class="j">Start-up</p><h2>SensiWeld</h2><p>Natural fibre composites deserve a natural bond. I co-founded SensiWeld to replace fossil-based glue with an adhesive from paper industry by-products, welded in seconds.</p><div class="acts"><a class="btn" href="/sensiweld/">What I do there</a></div></div></section>
 <section class="exp" id="experience" aria-labelledby="et">
 <div class="me"><img src="/assets/home/portrait.jpg" width="760" height="716" alt="Portrait of Mo Amani" loading="lazy"><p>I build computational models of complex systems and check them against experiments. I work across simulation, numerical optimisation and data science, and I like turning the analysis into a clear answer.</p></div>
 <div class="path"><h2 id="et">Experience</h2><svg id="rail" aria-hidden="true"><path class="bg"/><path class="a"/><path class="b"/></svg>
 <ol>
 <li><p class="when">Feb 2026 to now</p><h3>Postdoctoral researcher, TU Delft</h3><p>Finite element models of natural fibre composites for aerospace, linking material architecture and manufacturing to how parts behave.</p></li>
-<li><p class="when">Aug 2021 to Feb 2026</p><h3>PhD researcher, TU Delft</h3><p>Multimaterial topology optimisation with manufacturing constraints, tested against real parts. Also camera-based fault detection for 3D printing and welded wood joints.</p></li>
-<li><p class="when">Jan to Aug 2021</p><h3>Data scientist, Move The Brain</h3><p>Machine learning on EEG recordings, from cleaning the signals to generative models for small datasets.</p></li>
+<li><p class="when">Jan 2026 to now</p><h3>Technical lead and co-founder, SensiWeld</h3><p>Bio-based adhesives and ultrasonic welding for natural fibre composites. <a href="/sensiweld/">More about SensiWeld</a></p></li>
+<li><p class="when">2021 to 2025</p><h3>PhD researcher, TU Delft</h3><p>Multimaterial topology optimisation with manufacturing constraints, tested against real parts. Also camera-based fault detection, welded wood joints and signals in fungal materials. I supervised students and lectured on AI in additive manufacturing.</p></li>
+<li><p class="when">2021</p><h3>Data scientist, Move The Brain</h3><p>Machine learning on EEG recordings, from cleaning the signals to generative models for small datasets.</p></li>
 <li><p class="when">Jul 2019 to Dec 2020</p><h3>Research assistant, TU Delft</h3><p>Topology optimisation and CAD for personalised 3D printed prosthetic sockets, and learning models that predict multimaterial properties.</p></li>
 <li><p class="when">Oct 2019 to Mar 2020</p><h3>Biomedical engineer, Oceanz</h3><p>Stress analysis and patient-specific design of prosthetic sockets for 3D printing.</p></li>
-<li><p class="when">2018 to 2020</p><h3>MSc Mechanical Engineering, Ghent University</h3></li>
+<li><p class="when">Until 2020</p><h3>MSc Mechanical Engineering, Ghent University and Vrije Universiteit Brussel</h3></li>
 </ol></div>
 <dl class="skills"><div><dt>Simulation</dt><dd>Abaqus, ANSYS, COMSOL, FEniCS</dd></div><div><dt>Code</dt><dd>Python, Julia, MATLAB, C++, OpenMP, MPI, CUDA</dd></div><div><dt>Learning from data</dt><dd>PyTorch, TensorFlow, Keras, scikit-learn, XGBoost, OpenCV, Pandas</dd></div><div><dt>Design</dt><dd>SolidWorks, CATIA V5, Fusion 360</dd></div></dl>
 </section>

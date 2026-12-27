@@ -22,6 +22,8 @@ All three are built with [Three.js](https://threejs.org). Scores and progress st
 |---|---|
 | `_layouts/home.html` | The home page |
 | `assets/home/` | Home page styles, animations and fibre path data |
+| `papers/` | One page for each paper |
+| `sensiweld/` | SensiWeld page |
 | `_pages/` | Other website pages |
 | `_config.yml` | Site name, profile and links |
 | `grachtenkat/` | Flash: King of the Canal |
