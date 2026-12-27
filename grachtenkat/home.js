@@ -1,7 +1,7 @@
 // The ground-floor flat: a sunny canal room with the sofa from the photo, and a kitchen on the garden side.
 import * as T from 'three';
-import {scene,HOME} from './engine.js';
-import {Batch,M,mtx,rbox,pillow,tube,lathe,bar,label,solid,solidAt,rng} from './kit.js';
+import {scene,HOME} from './engine.js?v=12';
+import {Batch,M,mtx,rbox,pillow,tube,lathe,bar,label,solid,solidAt,rng} from './kit.js?v=12';
 export const home=new T.Group,things=[],spots={};scene.add(home);
 const R=rng(11);
 export function wall(b,mat,color,pts,t,holes,mx){          // flat outline with real openings
@@ -47,8 +47,8 @@ export function buildHome(){
   // tv corner and books
   b.add('wood',rbox(.42,.46,1.9,.015),'#7a5233',mtx(3.62,.06,-2.55));for(const z of[-3.1,-2.55,-2.0])b.box('wood',.01,.36,.5,3.405,.11,z,'#8c6140');solidAt(3.62,0,-2.55,.46,1.9,.52);
   b.box('gloss',.04,.72,1.25,3.74,.62,-2.55,'#07080a');solidAt(3.76,.52,-2.55,.12,1.25,.84);
-  const BK=['#7c2f2a','#24435c','#c8a04a','#3f5b43','#d8cfbd','#8a4c6b','#2c2c34','#b5633a','#5d7f8c'];
-  for(let k=0;k<6;k++){const y=.05+k*.42;b.box('paint',2.3,.03,.3,2.66,y,-4.85,'#efe9dc');if(k===5)break;let x=1.56;while(x<3.7){const w=.022+R()*.035,h=.2+R()*.13;if(R()<.09){x+=.12;continue}b.box('matte',w*.94,h,.17+R()*.05,x+w/2,y+.03,-4.86,BK[R()*9|0]);x+=w}}
+  const BK=['#5e2c28','#2b3d4c','#a08a5a','#3c4a3c','#cfc6b4','#5c3f4c','#2a2a2e','#8a5a40','#5a6c74','#b9a98c','#443830','#71776e'];
+  for(let k=0;k<6;k++){const y=.05+k*.42;b.box('paint',2.3,.03,.3,2.66,y,-4.85,'#efe9dc');if(k===5)break;let x=1.56;while(x<3.7){const w=.022+R()*.035,h=.2+R()*.13;if(R()<.09){x+=.12;continue}b.box('matte',w*.94,h,.17+R()*.05,x+w/2,y+.03,-4.86,BK[R()*12|0]);x+=w}}
   for(const x of[1.51,3.81])b.box('paint',.03,2.2,.3,x,0,-4.85,'#efe9dc');solid(1.5,3.85,0,2.2,-5.0,-4.7,{climb:0});
   // armchair for the human
   const A=mtx(1.75,0,-1.75,-1.15);const ac=(g,m,c)=>b.add('chenille',g,c||'#7f9a86',new T.Matrix4().multiplyMatrices(A,m));ac(rbox(.78,.3,.76,.07),mtx(0,.12,0));ac(rbox(.56,.14,.62,.06),mtx(0,.38,.05));ac(rbox(.78,.72,.2,.09),mtx(0,.3,-.32,0,-.12));for(const s of[-1,1])ac(rbox(.15,.42,.72,.07),mtx(s*.33,.2,.02));solidAt(1.72,0,-1.75,.8,.8,.5,{soft:1});solidAt(1.98,.4,-1.9,.3,.7,.62,{soft:1});

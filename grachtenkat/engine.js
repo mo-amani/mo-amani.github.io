@@ -1,14 +1,15 @@
 // Renderer, sky, sun, water and film look.
 import * as T from 'three';
+import {makeFilm} from '../assets/games/film.js?v=2';
 const qs=new URLSearchParams(location.search);
 export const touch=matchMedia('(pointer:coarse)').matches;
 export const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const Q={level:qs.get('q')||(touch?'low':'high')};
-Object.assign(Q,{low:{shells:7,shadow:1024,mirror:false,ao:false,dpr:1.3,grass:.3,leaf:.5,msaa:2,tex:512},
-  high:{shells:13,shadow:2048,mirror:true,ao:true,dpr:1.5,grass:1,leaf:1,msaa:4,tex:1024}}[Q.level==='low'?'low':'high']);
+Object.assign(Q,{low:{shells:8,shadow:1024,mirror:false,ao:false,dpr:1.3,grass:.3,leaf:.5,msaa:2,tex:512},
+  high:{shells:20,shadow:3072,mirror:true,ao:true,dpr:1.5,grass:1,leaf:1,msaa:4,tex:1024}}[Q.level==='low'?'low':'high']);
 
 // The flat: everything inside this box gets less sky light, more so away from the windows.
-export const HOME={x0:-3.85,x1:3.85,y0:-.05,y1:3.15,z0:-9.75,z1:-.3};
+export const HOME={x0:-3.85,x1:3.85,y0:-.05,y1:3.2,z0:-9.75,z1:-.3};
 T.ShaderChunk.aomap_fragment+=`
 #ifdef STANDARD
 { vec3 wp=cameraPosition+(-vViewPosition)*mat3(viewMatrix);
@@ -65,9 +66,9 @@ export function setTime(h,dt=0){
   L(skyU.uTop.value,1).lerp(C.copy(grey).multiplyScalar(.55*(1-env.night*.9)),r*.8);L(skyU.uHor.value,2).lerp(C.copy(grey).multiplyScalar(1-env.night*.88),r*.8);
   L(skyU.uGlow.value,3).multiplyScalar((env.night>.6?.12:1)*(1-r*.92));L(skyU.uCloud.value,6).lerp(C.copy(grey).multiplyScalar(1-env.night*.85),r*.7);L(skyU.uShade.value,7).multiplyScalar(1-.35*r);
   skyU.uNight.value=env.night;skyU.uCover.value=.52+.4*r;skyU.uSun.value.copy(env.sun);
-  L(sun.color,3);sun.intensity=(a[4]+(b[4]-a[4])*f)*(1-.86*r);
-  hemi.intensity=(a[5]+(b[5]-a[5])*f)*.62;hemi.color.copy(skyU.uHor.value).lerp(skyU.uTop.value,.35).lerp(C.set('#fff'),.25*(1-env.night));hemi.groundColor.copy(sun.color).lerp(C.set('#6d6257'),.6).multiplyScalar(.55*(1-env.night*.8));
-  scene.fog.color.copy(skyU.uHor.value).multiplyScalar(.95);scene.fog.density=.0062+.009*r;
+  L(sun.color,3);sun.intensity=(a[4]+(b[4]-a[4])*f)*(1-.86*r)*(1.28-.28*env.night);
+  hemi.intensity=(a[5]+(b[5]-a[5])*f)*(.36+.26*env.night);hemi.color.copy(skyU.uHor.value).lerp(skyU.uTop.value,.35).lerp(C.set('#fff'),.25*(1-env.night));hemi.groundColor.copy(sun.color).lerp(C.set('#6d6257'),.6).multiplyScalar(.55*(1-env.night*.8));
+  scene.fog.color.copy(skyU.uHor.value).multiplyScalar(.95);scene.fog.density=.0048+.010*r;
   const key=Math.round(h*3)+'|'+Math.round(r*4);
   if(key!==envKey){envKey=key;skyU.uDisk.value=0;const n=pm.fromScene(envScene,.02,1,1000);skyU.uDisk.value=1;scene.environment=n.texture;envRT?.dispose();envRT=n}
 }
@@ -119,73 +120,38 @@ export function mirror(){
   const nu=renderer.shadowMap.needsUpdate;renderer.shadowMap.needsUpdate=false;renderer.setRenderTarget(mirrorRT);renderer.clear();renderer.render(scene,mCam);renderer.shadowMap.needsUpdate=nu;
 }
 
-// ---------- film look: contact shade, bloom, cat eyes, grade
-const tri=new T.BufferGeometry();tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
-const fs=new T.Mesh(tri),fsS=new T.Scene,fsC=new T.Camera;fs.frustumCulled=false;fsS.add(fs);
-const pass=(f,u)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:u,vertexShader:'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position,1.);}',fragmentShader:'varying vec2 v;'+f});
-const rt=(o={})=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false,...o});
-const main=rt({depthBuffer:true,samples:Q.msaa});main.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
-const aoRT=rt({type:T.UnsignedByteType}),mips=Array.from({length:6},()=>rt()),ups=Array.from({length:5},()=>rt());
-const aoM=pass(`uniform sampler2D tD;uniform mat4 uI,uP;uniform vec2 uR;
-  vec3 P(vec2 u){vec4 p=uI*vec4(vec3(u,texture2D(tD,u).x)*2.-1.,1.);return p.xyz/p.w;}
-  float h(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-  void main(){float d=texture2D(tD,v).x;if(d>.99999){gl_FragColor=vec4(1.);return;}
-    vec3 p=P(v);vec2 t=1./uR;vec3 a=P(v+vec2(t.x,0.))-p,b=p-P(v-vec2(t.x,0.)),c=P(v+vec2(0.,t.y))-p,e=p-P(v-vec2(0.,t.y));
-    vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
-    float rad=clamp(-p.z*.10,.05,.5),o=0.,ph=h(gl_FragCoord.xy)*6.283;
-    for(int i=0;i<12;i++){float f=(float(i)+.5)/12.,g=float(i)*2.39996+ph;vec2 u=v+vec2(cos(g)*uP[0][0],sin(g)*uP[1][1])*rad*sqrt(f)/(-p.z)*.5;
-      vec3 q=P(u)-p;float l=dot(q,q);o+=max(0.,dot(q,n)-.012*-p.z*.6-.002)/(l+.0015)*smoothstep(rad*rad*2.2,0.,l);}
-    float ao=clamp(1.-o*rad*.23,0.,1.);gl_FragColor=vec4(mix(ao,1.,smoothstep(25.,60.,-p.z)));}`,
-  {tD:{value:main.depthTexture},uI:{value:camera.projectionMatrixInverse},uP:{value:camera.projectionMatrix},uR:{value:new T.Vector2}});
-const downM=pass(`uniform sampler2D t;uniform vec2 r;uniform float f;void main(){vec3 c=texture2D(t,v).rgb*4.;c+=texture2D(t,v+r).rgb+texture2D(t,v-r).rgb+texture2D(t,v+vec2(r.x,-r.y)).rgb+texture2D(t,v-vec2(r.x,-r.y)).rgb;c/=8.;
-  if(f>.5){c=min(c,vec3(14.));float l=max(c.r,max(c.g,c.b));c*=max(l-1.05,0.)/max(l,.001);}gl_FragColor=vec4(c,1.);}`,{t:{value:null},r:{value:new T.Vector2},f:{value:0}});
-const upM=pass(`uniform sampler2D t,b;uniform vec2 r;void main(){vec3 c=texture2D(t,v+vec2(r.x*2.,0.)).rgb+texture2D(t,v-vec2(r.x*2.,0.)).rgb+texture2D(t,v+vec2(0.,r.y*2.)).rgb+texture2D(t,v-vec2(0.,r.y*2.)).rgb;
-  c+=2.*(texture2D(t,v+r).rgb+texture2D(t,v-r).rgb+texture2D(t,v+vec2(r.x,-r.y)).rgb+texture2D(t,v-vec2(r.x,-r.y)).rgb);gl_FragColor=vec4(c/12.+texture2D(b,v).rgb,1.);}`,{t:{value:null},b:{value:null},r:{value:new T.Vector2}});
-export const look={cat:{value:0},lid:{value:0},iris:{value:0},expo:{value:1},focus:{value:0}};
-const outM=pass(`uniform sampler2D t,b,a,b2;uniform vec2 r;uniform float cat,lid,iris,expo,ao,time,asp,focus;
-  vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;vec3 x=c*(c+.0245786)-.000090537,y=c*(.983729*c+.432951)+.238081;c=x/y;
-    return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
-  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-  void main(){vec2 u=v-.5;float q=dot(u,u);vec2 w=v+u*q*cat*-.10,s=u*q*(.004+.007*cat);
-    vec3 c=vec3(texture2D(t,w-s).r,texture2D(t,w).g,texture2D(t,w+s).b);
-    if(ao>.5){vec2 x=r*2.;float o=(texture2D(a,w).r*2.+texture2D(a,w+x).r+texture2D(a,w-x).r+texture2D(a,w+vec2(x.x,-x.y)).r+texture2D(a,w-vec2(x.x,-x.y)).r+texture2D(a,w+vec2(x.x,0.)*1.6).r+texture2D(a,w-vec2(0.,x.y)*1.6).r)/8.;c*=mix(vec3(o),vec3(1.),.12+.25*smoothstep(.6,3.,dot(c,vec3(.33))));}
-    c+=texture2D(b,w).rgb*.075;
-    float l=dot(c,vec3(.2126,.7152,.0722));
-    vec3 k=vec3(dot(c,vec3(.5,.46,.04)),dot(c,vec3(.36,.6,.04)),dot(c,vec3(.04,.16,.84)));
-    c=mix(c,k,cat*.62);c*=1.+cat*1.1*exp(-l*9.);                   // two-colour vision, better in the dark
-    c=aces(c*expo*1.28);
-    c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.16);
-    c*=1.-q*(.55+.75*cat);
-    float e=abs(u.x)*2.,open=mix(2.4,-.05,lid)*(1.-e*e*.42);c*=smoothstep(open+.09,open-.12,abs(u.y)*2.);       // eyelids
-    if(iris>.001){vec2 z=vec2(u.x*asp,u.y);float R=mix(1.25,.0,iris);float sl=length(z/vec2(mix(.32,1.,1.-iris),1.));float m=smoothstep(R+.02,R-.02,sl),an=atan(z.y,z.x);
-      vec3 ir=mix(vec3(.10,.27,.46),vec3(.45,.72,.92),.5+.5*sin(an*34.+sin(an*7.)*3.))*smoothstep(R+.5,R,sl);c=mix(ir,c,m);}
-    c+=(h(v*917.+time)-.5)*.018;gl_FragColor=vec4(c,1.);}`,
-  {t:{value:main.texture},b:{value:ups[0].texture},b2:{value:null},a:{value:aoRT.texture},r:{value:new T.Vector2},ao:{value:Q.ao?1:0},time:env.uTime,asp:{value:1},...look});
-const run=(m,o)=>{fs.material=m;renderer.setRenderTarget(o);renderer.render(fsS,fsC)};
+// ---------- film look: the shared engine, plus what a cat sees
+export const look={cat:{value:0},lid:{value:0},iris:{value:0},expo:{value:1},focus:{value:0},dark:{value:0}};
+const film=makeFilm(renderer,camera,{ao:Q.ao,msaa:Q.msaa,samples:Q.level==='low'?8:14,radius:.13,rmin:.05,rmax:.85,gi:1.7,aoPower:1.3,bloomAmt:.06,bloomFrom:1.15,sat:1.30,con:1.50,vig:.6,shafts:true,
+  uniforms:{expo:look.expo,cat:look.cat,lid:look.lid,iris:look.iris,dark:look.dark,time:env.uTime},glsl:{decl:'uniform float cat,lid,iris,dark;',uv:'w=v+u*q*cat*-.10;s=u*q*(.002+.002*cat);',
+    hdr:`{float l=dot(c,vec3(.2126,.7152,.0722));vec3 k=vec3(dot(c,vec3(.5,.46,.04)),dot(c,vec3(.36,.6,.04)),dot(c,vec3(.04,.16,.84)));
+      c=mix(c,k,cat*.36);c*=1.+cat*(.10+1.0*dark)*exp(-l*9.);c*=1.75*(1.-q*.75*cat);}`,                                    // two-colour vision, better in the dark
+    ldr:`{float e=abs(u.x)*2.,open=mix(2.4,-.05,lid)*(1.-e*e*.42);c*=smoothstep(open+.09,open-.12,abs(u.y)*2.);       // eyelids
+      if(iris>.001){vec2 z=vec2(u.x*asp,u.y);float R=mix(1.25,.0,iris);float sl=length(z/vec2(mix(.32,1.,1.-iris),1.));float m=smoothstep(R+.02,R-.02,sl),an=atan(z.y,z.x);
+        vec3 ir=mix(vec3(.10,.27,.46),vec3(.45,.72,.92),.5+.5*sin(an*34.+sin(an*7.)*3.))*smoothstep(R+.5,R,sl);c=mix(ir,c,m);}}`}});
+export {film};
 let W=4,H=4;export let dpr=Math.min(devicePixelRatio||1,Q.dpr);
 export function resize(){
-  renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false);W=Math.floor(innerWidth*dpr);H=Math.floor(innerHeight*dpr);
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();main.setSize(W,H);aoRT.setSize(W>>1,H>>1);
-  mips.forEach((m,i)=>m.setSize(Math.max(2,W>>i+1),Math.max(2,H>>i+1)));ups.forEach((m,i)=>m.setSize(mips[i].width,mips[i].height));
-  if(Q.mirror)mirrorRT.setSize(W>>1,H>>1);outM.uniforms.asp.value=camera.aspect;
+  renderer.setPixelRatio(1);W=Math.floor(innerWidth*dpr);H=Math.floor(innerHeight*dpr);renderer.setSize(W,H,false);
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();film.resize(W,H);if(Q.mirror)mirrorRT.setSize(W>>1,H>>1);
 }
 addEventListener('resize',resize);
 export function slower(){                                   // called when frames run long
-  if(dpr>.85){dpr=Math.max(.85,dpr*.82);resize();return true}
+  if(dpr>.95){dpr=Math.max(.95,dpr*.82);resize();return true}
+  if(film.Q.shafts){film.Q.shafts=false;return true}
   if(Q.mirror){Q.mirror=false;waterU.uHas.value=0;return true}
-  if(Q.ao){Q.ao=false;outM.uniforms.ao.value=0;return true}
-  if(main.samples){main.samples=0;main.dispose();return true}
+  if(film.Q.ao){film.Q.ao=false;return true}
+  if(film.main.samples){film.msaa(0);return true}
   if(every<4){every=4;return true}
+  if(dpr>.75){dpr=.75;resize();return true}
   return false;
 }
 let every=2,tick=0,jump=true;export const freshShadow=()=>{jump=true};
+const sp=new T.Vector3,fw=new T.Vector3;
 export function draw(){
   renderer.info.reset();
   renderer.shadowMap.autoUpdate=false;if(++tick%every===1||jump){renderer.shadowMap.needsUpdate=true;jump=false}          // shadows at half rate
-  renderer.setRenderTarget(main);renderer.clear();renderer.render(scene,camera);
-  if(Q.ao){aoM.uniforms.uR.value.set(W>>1,H>>1);run(aoM,aoRT)}
-  let src=main.texture,sw=W,sh=H;downM.uniforms.f.value=1;
-  for(const m of mips){downM.uniforms.t.value=src;downM.uniforms.r.value.set(1/sw,1/sh);run(downM,m);src=m.texture;sw=m.width;sh=m.height;downM.uniforms.f.value=0}
-  let b=mips[5];for(let i=4;i>=0;i--){upM.uniforms.t.value=b.texture;upM.uniforms.b.value=mips[i].texture;upM.uniforms.r.value.set(1/b.width,1/b.height);run(upM,ups[i]);b=ups[i]}
-  outM.uniforms.r.value.set(2/W,2/H);run(outM,null);
+  camera.updateMatrixWorld();camera.getWorldDirection(fw);const f=Math.max(0,fw.dot(env.sun));sp.copy(camera.position).addScaledVector(env.sun,100).project(camera);
+  film.sun.set(sp.x*.5+.5,sp.y*.5+.5,f>.05?Math.pow(f,1.5)*(1-env.night*.9)*(1-env.rain)*.55*Math.max(0,1-Math.max(Math.abs(sp.x),Math.abs(sp.y))*.42):0);
+  film.draw(scene);
 }

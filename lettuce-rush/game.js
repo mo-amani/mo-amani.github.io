@@ -1,22 +1,30 @@
 import * as T from 'three';
 import * as S from './sim.js';
-import {makeRunner} from './runner.js';
-import {makeWorld,bend,bent,LANE,DL} from './world.js?v=2';
+import {makeRunner} from './runner.js?v=3';
+import {makeWorld,bend,bent,LANE,DL} from './world.js?v=3';
+import {TEX} from './tex.js?v=3';
+import {makeFilm} from '../assets/games/film.js?v=2';
 import * as K from './share.js?v=2';
 const $=i=>document.getElementById(i);
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 // ---------- view
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
-let dpr=Math.min(devicePixelRatio||1,2);R.setPixelRatio(dpr);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+// quality: phones start lighter, and tune() below steps down further whenever frames run long
+const q0=new URLSearchParams(location.search).get('q'),low=q0?q0==='low':matchMedia('(pointer:coarse)').matches;
+const Q=low?{low:true,tex:256,shadow:1024,mirror:true,msaa:2,samples:8}:{low:false,tex:512,shadow:2048,mirror:true,msaa:4,samples:13};
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance',stencil:false});
+let dpr=Math.min(devicePixelRatio||1,low?1.5:1.6);R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let baseFov=60,kick=0,shake=0;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,80);
-function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=baseFov=w/h<.75?64:52;cam.updateProjectionMatrix()}
+const film=makeFilm(R,cam,{msaa:Q.msaa,samples:Q.samples,radius:.11,rmax:.75,gi:1.5,bloomAmt:.055,bloomFrom:1.3,sat:1.26,con:1.27,vig:.6,shafts:false});let world=null;
+function size(){const w=innerWidth,h=innerHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);R.setSize(W,H,false);film.resize(W,H);world?.size(W,H);cam.aspect=w/h;cam.fov=baseFov=w/h<.75?64:52;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 try{await Promise.race([Promise.all([document.fonts.load('40px "Lilita One"'),document.fonts.load('800 30px Nunito')]),new Promise(r=>setTimeout(r,2500))])}catch{}
-const world=makeWorld(scene,R),hero=await makeRunner(null,bent);
+world=makeWorld(scene,R,cam,Q);const hero=await makeRunner(null,(m,part)=>{                       // real knit and denim relief on the clothes, soft skin
+  if(part==='body'){const t=TEX.weave(256);for(const k of['normalMap','roughnessMap']){t[k].repeat.set(26,26);t[k].needsUpdate=true}m.normalMap=t.normalMap;m.roughnessMap=t.roughnessMap;m.normalScale.set(.55,.55);m.roughness=1}else m.roughness=.52;
+  m.envMapIntensity=.9;return bent(m,part==='head'?{thru:.12}:null)});size();
 scene.add(hero.group);
-const rim=new T.DirectionalLight('#d8f4ff',1.3);rim.position.set(-3,4,-5);scene.add(rim);
+const rim=new T.DirectionalLight('#e6f2ff',.9);rim.position.set(-4,3.5,-4);scene.add(rim);
 // the rival you are chasing runs beside you as a hologram
 const ghost=await makeRunner(bent(new T.MeshBasicMaterial({color:'#38d6ff',transparent:true,opacity:.42,fog:false})));
 ghost.group.scale.setScalar(1.12);ghost.group.visible=false;scene.add(ghost.group);
@@ -25,7 +33,7 @@ const tag=new T.Mesh(new T.PlaneGeometry(1.5,.375),bent(new T.MeshBasicMaterial(
 function setTag(n){const x=tagC.getContext('2d');x.clearRect(0,0,256,64);x.fillStyle='#0a6f8d';x.beginPath();x.roundRect(2,4,252,56,28);x.fill();x.fillStyle='#fff';x.font='800 32px Nunito,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,128,33,228);tagT.needsUpdate=true}
 let gx=2,gz=0,veg=0;
 const vname=v=>K.VEG[K.cleanVeg(v)][0],vicon=v=>K.VEG[K.cleanVeg(v)][1];
-const blob=new T.Mesh(new T.CircleGeometry(.42,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#0d3326',transparent:true,opacity:.2,depthWrite:false}));blob.position.y=.025;scene.add(blob);
+const blob=world.shade(1.25,1.25,0,0,true);scene.add(blob);
 const prize=world.prize();hero.group.add(prize);prize.position.set(0,1.04,.40);prize.castShadow=true;
 const HX=1.12;hero.group.scale.setScalar(HX);
 
@@ -158,13 +166,21 @@ function step(dt){
   if(mode==='run'&&w[s.i]&&w[s.i].g.position.z+dist>=0)crossRow();
 }
 let slowN=0,frames=0,dust=0;
+function slower(){
+  if(dpr>1.05){dpr=Math.max(1,dpr-.3);size()}
+  else if(film.Q.ao){film.Q.ao=false}
+  else if(world.mirrorOn){world.mirrorOn=false}
+  else if(film.main.samples){film.msaa(0)}
+  else if(dpr>.8){dpr=.8;size()}
+  else if(world.sun.castShadow){world.sun.castShadow=false}
+}
 function tune(raw){                       // keep it smooth: drop resolution, then shadows, on slow phones
   if(mode!=='run'||raw>.25)return;frames++;if(raw>.024)slowN++;
-  if(frames>=70){if(slowN>38){if(dpr>1){dpr=Math.max(1,dpr-.35);R.setPixelRatio(dpr);size()}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;world.sun.castShadow=false}}frames=slowN=0}
+  if(frames>=70){if(slowN>38)slower();frames=slowN=0}
 }
 function frame(t){
   requestAnimationFrame(frame);const raw=(t-t0)/1000,real=Math.min(.05,raw);t0=t;tune(raw);
-  let dt=real;if(slow>0){slow-=real;dt*=.3}
+  let dt=window.lettuceRush?.hold?0:real;if(slow>0){slow-=real;dt*=.3}
   if(mode==='run'){step(dt/2);if(mode==='run')step(dt/2)}
   if(mode!=='pause'){clock+=dt;world.parts(dt)}
   world.move(dist,clock);
@@ -196,12 +212,14 @@ function frame(t){
   cam.lookAt(look);
   const fv=running?baseFov+(calm?0:(rush?7:0)+3*kick*kick):baseFov-14;
   if(Math.abs(cam.fov-fv)>.02){cam.fov+=(fv-cam.fov)*Math.min(1,real*5);cam.updateProjectionMatrix()}
-  blob.position.x=G.position.x;blob.scale.setScalar(1/(1+y*.5));
+  blob.position.x=G.position.x;blob.scale.setScalar(1.35*(1+y*.35));blob.material.opacity=(world.sun.castShadow?.8:.9)/(1+y*1.6);
   if(toastT&&t>toastT){$('toast').classList.remove('on');toastT=0}
   document.body.classList.toggle('rush',rush);
-  R.render(scene,cam);
+  const V=window.lettuceRush?.view;if(V){cam.position.set(V[0],V[1],V[2]);cam.lookAt(V[3],V[4],V[5]);cam.fov=V[6]||45;cam.updateProjectionMatrix();if(V[7]!=null)world.mood(V[7])}   // for testing
+  film.focus(running?6.5:cam.position.distanceTo(G.position)-.2,running?.10:.34,running?.05:.03);film.U.time.value=clock%10;
+  R.info.reset();world.mirror();film.draw(scene);
 }
 $('name').value=store.get('lr-name')||'';pick(store.get('lr-veg')||0);
 if(!take(location.hash))useSeed(today);
 $('load').remove();show('home');requestAnimationFrame(frame);
-window.lettuceRush={get state(){return{mode,s,dist,lane,next,T0,x,y}},side,jump,start,finish,step,world};   // for testing
+window.lettuceRush={get state(){return{mode,s,dist,lane,next,T0,x,y}},side,jump,start,finish,step,world,film,slower,cam,R,hold:0};   // for testing

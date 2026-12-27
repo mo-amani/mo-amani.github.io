@@ -1,12 +1,12 @@
 // Being the cat: moving, seeing, wanting, and getting away with things.
 import * as T from 'three';
-import * as V from './engine.js';
-import {M,solid,near,ground,ray,dyn,mtx} from './kit.js';
-import {Cat} from './cat.js';
-import {buildHome,home,things,spots,thing} from './home.js';
-import {buildCity,city,anim,lanterns,perch,spotsOut,bridgeY} from './city.js';
-import {buildLife,updateLife,L} from './life.js';
-import * as A from './sound.js';
+import * as V from './engine.js?v=12';
+import {M,solid,near,ground,ray,dyn,mtx} from './kit.js?v=12';
+import {Cat} from './cat.js?v=12';
+import {buildHome,home,things,spots,thing} from './home.js?v=12';
+import {buildCity,city,anim,lanterns,perch,spotsOut,bridgeY} from './city.js?v=12';
+import {buildLife,updateLife,L} from './life.js?v=12';
+import * as A from './sound.js?v=12';
 const {scene,camera,env,look,Q,calm,touch}=V,$=i=>document.getElementById(i),store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const pause=()=>new Promise(r=>setTimeout(r,20)),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 await pause();V.resize();V.setTime(8.7);
@@ -40,9 +40,9 @@ function weather(dt){
   env.wetU.value+=((env.rain>.15?1:0)-env.wetU.value)*Math.min(1,dt*(env.rain>.15?.12:.02));
   rainM.visible=env.rain>.08;if(rainM.visible){rainM.position.set(camera.position.x,Math.floor(0)+(-(time*9)%8)+camera.position.y-2,camera.position.z);rainM.material.opacity=env.rain*(P.inside?0:.34)}
   const N=env.night,H=Math.floor(env.time);if(H!==lastHour){lastHour=H;const d=Math.hypot(P.pos.x+76,P.pos.z),v=cl(1.1-d/130,.12,1)*(P.inside?.4:1),n=((H+11)%12)+1;for(let i=0;i<Math.min(n,6);i++)setTimeout(()=>A.bell(v),i*1500)}
-  if(env.nightU)env.nightU.value=N*(env.time>23||env.time<5.5?.55:1);M.lamp.emissiveIntensity=.05+N*5;const lit=ss(18.2,20,env.time)+(1-ss(5.5,7.5,env.time)),I=cl(lit);spots.lights.forEach((l,i)=>l.intensity=.25+I*(i?7.5:6.5));M.lampIn.emissiveIntensity=.35+I*2.4;
+  if(env.dayU)env.dayU.value=(1-N*.97)*(1-env.rain*.4);if(env.nightU)env.nightU.value=N*(env.time>23||env.time<5.5?.55:1);M.lamp.emissiveIntensity=.05+N*5;const lit=ss(18.2,20,env.time)+(1-ss(5.5,7.5,env.time)),I=cl(lit);spots.lights.forEach((l,i)=>l.intensity=.25+I*(i?7.5:6.5));M.lampIn.emissiveIntensity=.35+I*2.4;
   if(N>.02&&!P.inside){lanterns.sort((a,b)=>a.distanceToSquared(P.pos)-b.distanceToSquared(P.pos));pool.forEach((l,i)=>{const q=lanterns[i];l.position.copy(q);l.intensity=N*13*cl(1.6-q.distanceTo(P.pos)/16)})}else pool.forEach(l=>l.intensity=0);
-  look.expo.value+=((P.inside?1.5-.4*look.cat.value*(1-N):1)*(1+.45*N)-look.expo.value)*Math.min(1,dt*1.6);
+  look.dark.value=N;look.expo.value+=((P.inside?1.42-.42*look.cat.value*(1-N):1)*(1+.45*N)-look.expo.value)*Math.min(1,dt*1.6);
   const el=env.sun.y;dust.visible=P.inside&&N<.4;dust.material.opacity=.55*(1-env.rain)*cl(el*2);dust.position.set(.08*Math.sin(time*.2),.10*Math.sin(time*.13),.1*Math.sin(time*.17));
 }
 

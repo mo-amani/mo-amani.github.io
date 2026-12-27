@@ -1,11 +1,11 @@
 // A small Dutch canal town: gabled houses, bridges, market, gardens, park and mill.
 import * as T from 'three';
-import {scene,Q,WATER,water,env,HOME} from './engine.js';
-import {Batch,M,mtx,rbox,lathe,tube,bar,label,solid,solidAt,rng} from './kit.js';
-import {wall} from './home.js';
+import {scene,Q,WATER,water,env,HOME} from './engine.js?v=12';
+import {Batch,M,mtx,rbox,lathe,tube,bar,label,solid,solidAt,rng} from './kit.js?v=12';
+import {wall} from './home.js?v=12';
 export const city=new T.Group,anim=[],lanterns=[],perch={};scene.add(city);
 const R=rng(1602),rr=(a,b)=>a+(b-a)*R(),pick=a=>a[R()*a.length|0];
-const BRICK=['#a4533c','#8f4334','#b8694a','#7d3d31','#c08a62','#96604a','#6e4a40','#b57d58'],DOOR=['#123f34','#1d2f4f','#5b1a1f','#1b1b1d','#2f5a3a','#7a5a1f'],CREAM='#f3ede0';
+const BRICK=['#96594a','#80483e','#a8705a','#6f4238','#b08c70','#8a6252','#664c45','#a67e64'],DOOR=['#123f34','#1d2f4f','#5b1a1f','#1b1b1d','#2f5a3a','#7a5a1f'],CREAM='#f3ede0';
 const b=new Batch(30),b2=new Batch(30);
 const sash=new Map;
 export const bridgeY=z=>{const d=Math.abs(z-12);return d<8?1.05*Math.cos(d*Math.PI/16)**2:0};
@@ -31,7 +31,7 @@ function house(o){                                          // drawn at the orig
     bx('stone',1.5,.13,.62,dx+.525,0,.31,'#b9b6ad');bx('stone',1.3,.13,.32,dx+.525,.13,.16,'#b9b6ad');if(!ry){solid(x+dx-.22,x+dx+1.27,0,.13,z,z+.62);solid(x+dx-.12,x+dx+1.17,0,.26,z,z+.32)}}
   for(const q of win)holes.push(q.slice(0,4));
   wall(b,mat,body,P,o.home?.24:.35,holes,X);
-  for(const[a,c,d,h,kind]of win){const cx=a+d/2,dk=o.frame||trim;put('glass',new T.PlaneGeometry(d,h),new T.Color(rr(.08,1.35),R(),0),mtx(cx,c+h/2,-.2));
+  for(const[a,c,d,h,kind]of win){const cx=a+d/2,dk=o.frame||trim;put('glass',new T.PlaneGeometry(d,h),new T.Color(rr(.08,1.35),R(),d/8),mtx(cx,c+h/2,-.2));
     for(const s of[-1,1])bx('paint',.075,h,.1,cx+s*(d/2-.037),c,-.14,dk);bx('paint',d,.075,.1,cx,c,-.14,dk);bx('paint',d,.075,.1,cx,c+h-.075,-.14,dk);
     if(kind){for(let i=1;i<3;i++)bx('paint',.06,h,.09,a+d*i/3,c,-.14,dk);bx('paint',d,.06,.09,cx,c+h*.76,-.14,dk)}else{bx('paint',.05,h,.08,cx,c,-.15,dk);bx('paint',d,.06,.09,cx,c+h*.64,-.14,dk);bx('paint',d,.035,.06,cx,c+h*.32,-.155,dk)}
     bx('stone',d+.2,.085,.2,cx,c-.085,.03,'#d5d1c6');if(!kind){bx('brick',d+.24,.2,.05,cx,c+h,.012,new T.Color(body).multiplyScalar(.82));bx('stone',.16,.25,.075,cx,c+h-.01,.02,'#ddd8cb')}
@@ -62,19 +62,19 @@ function row(x0,x1,z,ry,opt={}){                            // fill a street sid
 }
 function tree(x,z,s=1,o={}){const h=3.4*s;b.add('bark',tube([[0,-.1,0],[.05*s,h*.5,.03],[0,h,0]],.17*s,10,10),'#c4b49e',mtx(x,0,z));const ends=[];for(let i=0;i<7;i++){const a=i*2.4+x,l=rr(1.3,2.2)*s,e=[Math.cos(a)*l,h+rr(.7,2.6)*s,Math.sin(a)*l];ends.push(e);b.add('bark',tube([[0,h-.35*s,0],[e[0]*.45,h+(e[1]-h)*.55,e[2]*.45],e],.062*s,7,6),'#c4b49e',mtx(x,0,z))}
   solidAt(x,0,z,.32*s,.32*s,h,{climb:1,see:1});solidAt(x,h-.12,z,1.0*s,1.0*s,.14,{see:1});perch.tree=perch.tree||{x,y:h+.05,z};
-  const n=Math.round(150*s*Q.leaf);for(let i=0;i<n;i++){const e=pick(ends),r=rr(.2,1.25)*s,a=R()*6.28,c=rr(-1,1),q=Math.sqrt(1-c*c),px=e[0]*.8+q*Math.cos(a)*r*1.1,py=e[1]+c*r*.8+.25*s,pz=e[2]*.8+q*Math.sin(a)*r*1.1;leaves.push([x+px,py,z+pz,rr(.75,1.25)*s/Math.sqrt(Q.leaf),x,h+1.4*s,z,o.tint||'#ffffff'])}
+  const n=Math.round(215*s*Q.leaf);for(let i=0;i<n;i++){const e=pick(ends),r=rr(.2,1.25)*s,a=R()*6.28,c=rr(-1,1),q=Math.sqrt(1-c*c),px=e[0]*.8+q*Math.cos(a)*r*1.1,py=e[1]+c*r*.8+.25*s,pz=e[2]*.8+q*Math.sin(a)*r*1.1;leaves.push([x+px,py,z+pz,rr(.75,1.25)*s/Math.sqrt(Q.leaf),x,h+1.4*s,z,o.tint||'#ffffff'])}
 }
-const leaves=[];
+const leaves=[],tmpC=new T.Color;
 function buildLeaves(){const g=new T.PlaneGeometry(1,1);const by=new Map;for(const l of leaves){const k=Math.round(l[0]/36);(by.get(k)||by.set(k,[]).get(k)).push(l)}
-  const m=M.leaf.clone();m.vertexColors=false;const wind=s=>{s.uniforms.uT=env.uTime;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  const m=M.leaf.clone();m.vertexColors=false;m.roughness=.95;m.envMapIntensity=.45;const wind=s=>{s.uniforms.uT=env.uTime;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     #ifdef USE_INSTANCING
     vec3 ip=instanceMatrix[3].xyz;transformed.x+=sin(uT*1.4+ip.x*.6+ip.y)*.07;transformed.y+=sin(uT*2.1+ip.z)*.05;
     #endif`)};
   m.onBeforeCompile=s=>{wind(s);s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','attribute vec3 nn;\n').replace('void main() {','void main() {\nvec3 objectNormal=normalize(nn);').replace('attribute vec3 nn;\n','').replace('uniform float uT;','uniform float uT;attribute vec3 nn;').replace('#include <defaultnormal_vertex>','vec3 transformedNormal=normalMatrix*objectNormal;');
-    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS>0\nreflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.1,1.15,.5)*directionalLights[0].color*pow(max(dot(geometryViewDir,-directionalLights[0].direction),0.),3.)*.22;\n#endif')};m.customProgramCacheKey=()=>'leafw';
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS>0\nfloat bl=pow(max(dot(geometryViewDir,-directionalLights[0].direction),0.),2.5);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.2,1.2,.36)*directionalLights[0].color*(.02+bl*.26);\n#endif')};m.customProgramCacheKey=()=>'leafw';
   const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:M.leaf.map,alphaTest:.42,side:T.DoubleSide});
   const mx=new T.Matrix4,q=new T.Quaternion,e=new T.Euler,c=new T.Color;for(const L of by.values()){const gg=g.clone(),im=new T.InstancedMesh(gg,m,L.length),nn=new Float32Array(L.length*3);im.customDepthMaterial=dm;
-    L.forEach((l,i)=>{q.setFromEuler(l[8]?e.set(rr(-.5,.5),rr(-.5,.5),R()*6):e.set(R()*6,R()*6,R()*6));im.setMatrixAt(i,mx.compose(new T.Vector3(l[0],l[1],l[2]),q,new T.Vector3(l[3],l[3],l[3])));const v=new T.Vector3(l[0]-l[4],l[1]-l[5]+.4,l[2]-l[6]).normalize();v.toArray(nn,i*3);im.setColorAt(i,c.set(l[7]).multiplyScalar(rr(.72,1.12)*(.62+.38*Math.min(1,Math.max(0,(l[1]-l[5]+2)/3.4)))))});gg.setAttribute('nn',new T.InstancedBufferAttribute(nn,3));im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();city.add(im)}
+    L.forEach((l,i)=>{q.setFromEuler(l[8]?e.set(rr(-.5,.5),rr(-.5,.5),R()*6):e.set(R()*6,R()*6,R()*6));im.setMatrixAt(i,mx.compose(new T.Vector3(l[0],l[1],l[2]),q,new T.Vector3(l[3],l[3],l[3])));const v=new T.Vector3(l[0]-l[4],l[1]-l[5]+.4,l[2]-l[6]).normalize();v.toArray(nn,i*3);{const dd=Math.hypot(l[0]-l[4],(l[1]-l[5])*.8,l[2]-l[6]),k=.55+.75*Math.min(1,dd/2.6),t=rr(0,1);im.setColorAt(i,c.set(l[7]).multiply(tmpC.setRGB(.74+.26*t,.92,.72+.1*t)).multiplyScalar(rr(.72,1.02)*k*(.70+.30*Math.min(1,Math.max(0,(l[1]-l[5]+2)/3.4)))))}});gg.setAttribute('nn',new T.InstancedBufferAttribute(nn,3));im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();city.add(im)}
 }
 function lantern(x,z){bar(b,'iron',[x,0,z],[x,3.1,z],.038,'#17221d');b.add('iron',lathe([[0,0],[.13,0],[.11,.16],[.06,.3],[.045,.7],[0,.7]],14),'#17221d',mtx(x,0,z));b.add('iron',lathe([[.05,0],[.09,.05],[.05,.1],[.0,.1]],14),'#17221d',mtx(x,3.05,z));
   b.add('lamp',new T.CylinderGeometry(.17,.11,.36,6),'#fff',mtx(x,3.34,z));b.add('iron',new T.ConeGeometry(.24,.2,6),'#17221d',mtx(x,3.62,z));for(let i=0;i<6;i++){const a=i*1.047+.52;bar(b,'iron',[x+Math.sin(a)*.115,3.15,z+Math.cos(a)*.115],[x+Math.sin(a)*.175,3.53,z+Math.cos(a)*.175],.009,'#17221d')}solidAt(x,0,z,.12,.12,3,{see:1});lanterns.push(new T.Vector3(x,3.2,z))}
@@ -113,8 +113,8 @@ export function buildCity(){
   for(const[x,z,s]of[[-6,7,1],[38,7,1],[-33,17,-1],[14,17,-1]]){for(let i=0;i<7;i++){b.box('stone',1.3,.2,.3,x,-.2-i*.19,z+s*(.15+i*.28),'#a8a499');solid(x-.65,x+.65,-3,-.0-i*.19,z+s*(i*.28)-(s<0?.3:0),z+s*(i*.28)+(s>0?.3:0))}}
   // houses
   const home=[[.8,.66,3,1.94],[6.2,0,1,2.25]];
-  house({x:-4,z:0,w:8,H:9,style:'step',color:'#9c4a37',flatRoof:1,home,shutters:null});
-  wall(b,'brick','#9c4a37',[[0,0],[8,0],[8,3.3],[0,3.3]],.12,[[2.65-.0,0,0,0]].slice(1).concat([[1.8,1.05,2.6,1.35],[6.3,0,1,2.2]]),mtx(4,0,-10,Math.PI));
+  house({x:-4,z:0,w:8,H:9,style:'step',color:'#8a5143',flatRoof:1,home,shutters:null});
+  wall(b,'brick','#8a5143',[[0,0],[8,0],[8,3.3],[0,3.3]],.12,[[2.65-.0,0,0,0]].slice(1).concat([[1.8,1.05,2.6,1.35],[6.3,0,1,2.2]]),mtx(4,0,-10,Math.PI));
   for(const[x,w,h]of[[-1.7,3.2,.66]])b.box('stone',w,.09,.2,x,h-.09,.03,'#d5d1c6');b.box('stone',1.5,.06,.7,2.7,0,.35,'#b9b6ad');solid(1.95,3.45,0,.06,0,.7);b.box('paint',1.36,.14,.24,2.7,2.27,.06,CREAM);for(const s of[-.57,.57])b.box('paint',.12,2.27,.1,2.7+s,0,.03,CREAM);b.box('stone',3.1,.16,.05,-1.7,2.62,.02,'#d9d4c6');
   const flat={flatRoof:1};let x=-4;const H=[8.2,8.9,8.1,9.0,8.4,9.3,8.5];let i=0;for(const[w,s,o]of[[6.6,'neck',{shop:'BOEKEN',awning:'#234a63'}],[6.2,'flat'],[7,'bell',{shutters:'#1f4a38'}],[6,'step'],[6.4,'spout',{shop:'KOFFIE',awning:'#6d4a2a'}],[5.8,'neck'],[6,'bell']]){x-=w;house({x,z:0,w,H:H[i++],style:s,...flat,...(o||{})})}
   x=4;i=0;for(const[w,s,o]of[[6.2,'bell',{shutters:'#7a2020'}],[5.8,'spout',{shop:'BAKKERIJ',awning:'#a5322b'}]]){house({x,z:0,w,H:[8.3,9][i++],style:s,...flat,...(o||{})});x+=w}

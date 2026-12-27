@@ -35,7 +35,7 @@ async function part(d,skinned,mat0){
 // ghost: pass a material to get a plain silhouette of the same runner
 export async function makeRunner(ghost,prep=m=>m){
   const mesh=await part(D,true,ghost),head=await part(D.head,false,ghost);
-  if(!ghost){prep(mesh.material);prep(head.material)}
+  if(!ghost){prep(mesh.material,'body');prep(head.material,'head')}
   const bones=D.bones.map(([name])=>{const b=new T.Bone();b.name=name;return b}),B={};
   D.bones.forEach(([name,par,at],i)=>{
     const b=bones[i],q=par<0?[0,0,0]:D.bones[par][2];
