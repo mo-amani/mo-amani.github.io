@@ -25,11 +25,11 @@ author:
   avatar           : "profile.png"
   name             : ""
   pronouns         : # example: "she/her"  
-  bio              : "A PhD candidate at TU Delft in Aerospace Engineering."
+  bio              : "Computational engineer and postdoctoral researcher at TU Delft."
   location         : "Delft"
   employer         : "TU Delft"
   uri              : # URL
-  email            : "m.amani[at]tudelft.nl" 
+  email            :
 
   # Academic websites
   academia         : # URL
@@ -61,7 +61,7 @@ author:
   keybase          : # Username
   instagram        : # Username
   lastfm           : # Username
-  linkedin         : # Username
+  linkedin         : "m-amani" # Username
   mastodon         : # URL
   medium           : # URL
   pinterest        : # Username

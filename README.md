@@ -1,8 +1,8 @@
 # muhamadamani.github.io
 
-The personal website of **Muhamad Amani**, PhD candidate in Aerospace Engineering at TU Delft, working on AI-driven design and sustainable materials for additive manufacturing.
+The personal website of **Muhamad Amani**, computational engineer and postdoctoral researcher at TU Delft, working on topology optimisation, 3D printing and sustainable materials.
 
-**Visit:** [muhamadamani.github.io](https://muhamadamani.github.io) · [Google Scholar](https://scholar.google.com/citations?user=l0rNYxUAAAAJ&hl=en) · [ORCID](https://orcid.org/0000-0001-9647-3109) · [LinkedIn](https://www.linkedin.com/in/muhamad-amani/)
+**Visit:** [muhamadamani.github.io](https://muhamadamani.github.io) · [Google Scholar](https://scholar.google.com/citations?user=l0rNYxUAAAAJ&hl=en) · [ORCID](https://orcid.org/0000-0001-9647-3109) · [LinkedIn](https://www.linkedin.com/in/m-amani/)
 
 ## Games
 
@@ -20,7 +20,9 @@ All three are built with [Three.js](https://threejs.org). Scores and progress st
 
 | Folder | Contents |
 |---|---|
-| `_pages/` | Website pages; the home page is `about.md` |
+| `_layouts/home.html` | The home page |
+| `assets/home/` | Home page styles, animations and fibre path data |
+| `_pages/` | Other website pages |
 | `_config.yml` | Site name, profile and links |
 | `grachtenkat/` | Flash: King of the Canal |
 | `lettuce-rush/` | Lettuce Rush |
