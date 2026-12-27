@@ -30,6 +30,7 @@ kbd{font:800 14px/1 Nunito,sans-serif;background:#f4ead6;color:#23190f;border-ra
 #keys{position:absolute;left:20px;bottom:18px;font-size:14px;line-height:2.1;text-shadow:0 1px 5px #000d;transition:opacity .6s}#keys kbd{padding:4px 7px;min-width:22px;font-size:12px;margin-right:4px}
 #book{position:fixed;right:0;top:0;bottom:0;width:min(430px,100vw);background:#f1e8d6;color:#2a2018;padding:26px 24px;overflow:auto;z-index:5;color-scheme:light}#book h2{font-size:34px;margin-bottom:4px}#book p{margin:0 0 14px}#book ul{list-style:none;padding:0;margin:0 0 18px}#book li{padding:9px 0 9px 32px;position:relative;border-top:1px solid #2a201826}#book li svg{position:absolute;left:0;top:10px;width:20px;height:20px;fill:none;stroke:#2a201866;stroke-width:2}#book li.d svg{stroke:#24599a;stroke-width:3}#book li.d{color:#6b5d4d}#book .row{display:flex;gap:8px;flex-wrap:wrap}#book button{background:#2a2018;color:#f7f1e6}
 #top{position:absolute;right:20px;top:78px;display:flex;gap:8px;pointer-events:auto}
+#pause{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;text-align:center;background:#120e0bb8}#pause h2{font-size:clamp(52px,9vw,92px)}#pause .go{min-width:220px}#bQuit{min-width:220px;margin-top:12px}#pause p{margin:12px 0 24px;font-size:18px}
 #pad{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;left:26px;bottom:34px;width:128px;height:128px;border-radius:50%;background:#14181c66;border:2px solid #ffffff40;pointer-events:auto;touch-action:none}#stick i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#f4ead6d9}
 #acts{position:absolute;right:16px;bottom:24px;display:grid;grid-template-columns:repeat(3,64px);gap:9px;pointer-events:none}#acts button{pointer-events:auto;width:64px;height:58px;padding:0;font-size:14px;background:#14181cb8;touch-action:none}#acts .big{background:#f4ead6;color:#23190f}
 .touch #prompt{bottom:178px;padding-left:16px}.touch #prompt kbd{display:none}.touch #keys{display:none}
@@ -39,13 +40,14 @@ kbd{font:800 14px/1 Nunito,sans-serif;background:#f4ead6;color:#23190f;border-ra
 <canvas id="c" aria-label="The game world"></canvas>
 <div id="hud" hidden>
   <div id="needs"></div><div id="clock"><b></b><span></span></div>
-  <div id="top"><button id="bBook">Diary</button><button id="bSnd">Sound on</button></div>
+  <div id="top"><button id="bBook">Diary</button><button id="bSnd">Sound on</button><button id="bPause">Pause</button></div>
   <div id="say" role="status"></div><div id="sniff"></div>
   <div id="prompt" role="button" hidden><kbd>E</kbd><span></span></div>
   <div id="keys"></div>
 </div>
 <div id="pad" hidden><div id="stick"><i></i></div><div id="acts"><button data-k="KeyQ">Meow</button><button data-k="KeyC">Rest</button><button data-k="KeyV">View</button><button data-k="KeyF">Paw</button><button data-k="KeyG">Groom</button><button data-k="Space" class="big">Jump</button></div></div>
 <section id="title" hidden><h1 aria-label="Flash: King of the Canal"><span class="fl">Fl<svg viewBox="0 0 60 100" aria-hidden="true"><path d="M40 0 4 56h22L16 100 56 38H32z"/></svg>sh</span><small>King of the Canal</small></h1><p>A quiet morning in Holland. The sofa is warm, the cat flap is open, and the whole town belongs to Flash.</p><button class="go" id="go">Wake up</button></section>
+<section id="pause" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><h2 id="pt">Paused</h2><p>Flash is holding perfectly still.</p><button class="go" id="bGo">Resume</button><button id="bQuit">Quit to main menu</button></section>
 <aside id="book" hidden aria-label="Diary"></aside>
 <div id="load"><h1>Flash</h1><p id="lmsg">Brushing Flash…</p></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>

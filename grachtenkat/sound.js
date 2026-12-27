@@ -8,6 +8,7 @@ export function start(){if(ac)return;ac=new(window.AudioContext||window.webkitAu
   muG=ac.createGain();muG.gain.value=.5;muG.connect(out);muG.connect(verb);on=true;nextNote=ac.currentTime+4}
 export function mute(m){if(out)out.gain.setTargetAtTime(m?0:.8,ac.currentTime,.05)}
 export function resume(){ac?.resume()}
+export function halt(h){if(ac)h?ac.suspend():ac.resume()}
 const env=(g,a,p,d,t=ac.currentTime)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 export function tone(f,d=.2,v=.1,type='sine',to,wet=true,t0=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);env(g,.006,v,d,t);o.connect(g);g.connect(out);if(wet)g.connect(verb);o.start(t);o.stop(t+d+.1)}
 export function hiss(f,d,v,q=1,type='bandpass',to){if(!ac)return;const s=ac.createBufferSource(),F=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=noise;F.type=type;F.frequency.setValueAtTime(f,t);if(to)F.frequency.exponentialRampToValueAtTime(to,t+d);F.Q.value=q;env(g,.004,v,d);s.connect(F).connect(g);g.connect(out);g.connect(verb);s.start(t,Math.random());s.stop(t+d+.1)}
