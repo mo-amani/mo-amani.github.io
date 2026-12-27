@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Grachtenkat</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Live the life of a cat in a Dutch canal town. Nap on the sofa, slip through the cat flap, climb the roofs.">
+<meta property="og:title" content="Grachtenkat"><meta property="og:description" content="Live the life of a cat in a Dutch canal town.">
+<style>
+@font-face{font-family:Nunito;font-weight:600;src:url(lib/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(lib/nunito-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--ink:#f7f1e6;--dim:#d3c9b8;--night:#14181cd9;--blue:#a9cbe8;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#15110e;color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+h1,h2{font-family:var(--serif);font-weight:500;margin:0;line-height:1.05}
+button{font:800 16px/1.2 Nunito,sans-serif;color:var(--ink);background:var(--night);border:0;border-radius:10px;min-height:44px;padding:10px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:#f4ead6;color:#23190f;font-size:18px;padding:14px 26px}.go:hover{background:#fff8ea}
+#title{position:fixed;left:clamp(20px,6vw,90px);bottom:clamp(28px,9vh,96px);max-width:min(440px,88vw);text-shadow:0 1px 18px #0009}
+#title h1{font-size:clamp(46px,8vw,92px)}#title p{font-size:18px;margin:14px 0 22px}#title .go{text-shadow:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#15110e;transition:opacity .9s;z-index:9}#load h1{font-size:clamp(40px,7vw,72px)}#load p{color:var(--dim)}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#needs{position:absolute;left:20px;top:18px;display:flex;gap:12px}
+.n{width:46px;text-align:center;font-size:13px;color:var(--ink);text-shadow:0 1px 5px #000c}.n svg{display:block;width:40px;height:40px;margin:0 auto 2px;filter:drop-shadow(0 1px 4px #0009)}.n .r{fill:none;stroke-width:3.4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:20px 20px;transition:stroke-dashoffset .5s}.n .b{fill:#14181ccc;stroke:#ffffff30;stroke-width:3.4}.n .i{fill:none;stroke:#f7f1e6;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.low .r{stroke:#ff8a6b!important}
+#clock{position:absolute;right:20px;top:18px;text-align:right;text-shadow:0 1px 6px #000c;font-variant-numeric:tabular-nums}#clock b{font:500 28px/1 var(--serif);display:block}#clock span{font-size:14px;color:var(--ink)}
+#prompt{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--night);border-radius:10px;padding:9px 16px 9px 10px;display:flex;gap:10px;align-items:center;white-space:nowrap;font-size:17px;pointer-events:auto;cursor:pointer}
+kbd{font:800 14px/1 Nunito,sans-serif;background:#f4ead6;color:#23190f;border-radius:6px;padding:6px 9px;min-width:27px;text-align:center;display:inline-block}
+#say{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:min(560px,86vw);text-align:center;font:500 clamp(21px,2.6vw,29px)/1.25 var(--serif);text-shadow:0 1px 14px #000d,0 0 3px #000a;opacity:0;transition:opacity .45s}#say.on{opacity:1}#say small{display:block;font:600 15px/1.4 Nunito,sans-serif;margin-top:5px}
+#sniff i{position:absolute;font:600 14px/1.2 Nunito,sans-serif;background:var(--night);border-radius:7px;padding:4px 9px;transform:translate(-50%,-50%);white-space:nowrap}
+#keys{position:absolute;left:20px;bottom:18px;font-size:14px;line-height:2.1;text-shadow:0 1px 5px #000d;transition:opacity .6s}#keys kbd{padding:4px 7px;min-width:22px;font-size:12px;margin-right:4px}
+#book{position:fixed;right:0;top:0;bottom:0;width:min(430px,100vw);background:#f1e8d6;color:#2a2018;padding:26px 24px;overflow:auto;z-index:5;color-scheme:light}#book h2{font-size:34px;margin-bottom:4px}#book p{margin:0 0 14px}#book ul{list-style:none;padding:0;margin:0 0 18px}#book li{padding:9px 0 9px 32px;position:relative;border-top:1px solid #2a201826}#book li svg{position:absolute;left:0;top:10px;width:20px;height:20px;fill:none;stroke:#2a201866;stroke-width:2}#book li.d svg{stroke:#24599a;stroke-width:3}#book li.d{color:#6b5d4d}#book .row{display:flex;gap:8px;flex-wrap:wrap}#book button{background:#2a2018;color:#f7f1e6}
+#top{position:absolute;right:20px;top:78px;display:flex;gap:8px;pointer-events:auto}
+#pad{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;left:26px;bottom:34px;width:128px;height:128px;border-radius:50%;background:#14181c66;border:2px solid #ffffff40;pointer-events:auto;touch-action:none}#stick i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#f4ead6d9}
+#acts{position:absolute;right:16px;bottom:24px;display:grid;grid-template-columns:repeat(3,64px);gap:9px;pointer-events:none}#acts button{pointer-events:auto;width:64px;height:58px;padding:0;font-size:14px;background:#14181cb8;touch-action:none}#acts .big{background:#f4ead6;color:#23190f}
+.touch #prompt{bottom:178px;padding-left:16px}.touch #prompt kbd{display:none}.touch #keys{display:none}
+@media(max-width:560px){#say{top:19%}#needs{left:12px;gap:4px}#clock{right:14px}#top{right:14px}#acts{grid-template-columns:repeat(3,56px)}#acts button{width:56px;height:52px;font-size:13px}#stick{left:14px;width:112px;height:112px}#stick i{left:28px;top:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="The game world"></canvas>
+<div id="hud" hidden>
+  <div id="needs"></div><div id="clock"><b></b><span></span></div>
+  <div id="top"><button id="bBook">Diary</button><button id="bSnd">Sound on</button></div>
+  <div id="say" role="status"></div><div id="sniff"></div>
+  <div id="prompt" role="button" hidden><kbd>E</kbd><span></span></div>
+  <div id="keys"></div>
+</div>
+<div id="pad" hidden><div id="stick"><i></i></div><div id="acts"><button data-k="KeyQ">Meow</button><button data-k="KeyC">Rest</button><button data-k="KeyV">View</button><button data-k="KeyF">Paw</button><button data-k="KeyG">Groom</button><button data-k="Space" class="big">Jump</button></div></div>
+<section id="title" hidden><h1>Grachtenkat</h1><p>A quiet morning by the canal. The sofa is warm, the cat flap is open, and the whole town is yours.</p><button class="go" id="go">Wake up</button></section>
+<aside id="book" hidden aria-label="Diary"></aside>
+<div id="load"><h1>Grachtenkat</h1><p id="lmsg">Brushing the cat…</p></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script>addEventListener('error',e=>{const m=document.getElementById('lmsg');if(m)m.textContent='The game could not start. Reload the page, or try a newer browser.'},true)</script>
+<script type="module" src="game.js"></script>
+</body></html>
