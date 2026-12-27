@@ -81,6 +81,7 @@ export function buildHome(){
   // bowls and litter tray
   const bowl=lathe([[0,.008],[.055,.008],[.075,.045],[.082,.045],[.066,0],[0,0]],28);b.add('gloss',bowl,'#2f55a4',mtx(-1.75,.012,-5.5));b.add('gloss',bowl,'#e9eef2',mtx(-2.1,.012,-5.5));b.add('matte',rbox(.72,.012,.3,.005),'#6e7d72',mtx(-1.92,0,-5.5));
   const kib=new T.Mesh(new T.SphereGeometry(.058,20,8,0,6.284,0,1.571).scale(1,.45,1),new T.MeshStandardMaterial({color:'#7b4a25',roughness:1}));kib.position.set(-1.75,.03,-5.5);home.add(kib);const wat=new T.Mesh(new T.CircleGeometry(.068,24).rotateX(-1.571),new T.MeshStandardMaterial({color:'#9fc3cf',roughness:.03,metalness:.3}));wat.position.set(-2.1,.045,-5.5);home.add(wat);
+  {const s=new T.Mesh(new T.PlaneGeometry(.62,.2),label('FLASH',{bg:'#24599a',w:512,h:165,size:112}));s.position.set(-1.92,.6,-5.206);s.rotation.y=Math.PI;s.receiveShadow=true;home.add(s)}
   spots.food={x:-1.75,z:-5.5,m:kib};spots.water={x:-2.1,z:-5.5};
   b.add('paint',rbox(.5,.14,.4,.03),'#8ea3a8',mtx(3.45,0,-9.4));b.box('grass',.44,.01,.34,3.45,.14,-9.4,'#e6dccb');solidAt(3.45,0,-9.4,.5,.4,.13);spots.litter={x:3.45,z:-9.4};
   // doors: the back one stands open, the front one has a flap
