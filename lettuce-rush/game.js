@@ -1,8 +1,8 @@
 import * as T from 'three';
 import * as S from './sim.js';
 import {makeRunner} from './runner.js';
-import {makeWorld,bend,bent,LANE,DL} from './world.js';
-import * as K from './share.js';
+import {makeWorld,bend,bent,LANE,DL} from './world.js?v=2';
+import * as K from './share.js?v=2';
 const $=i=>document.getElementById(i);
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
@@ -23,9 +23,10 @@ ghost.group.scale.setScalar(1.12);ghost.group.visible=false;scene.add(ghost.grou
 const tagC=document.createElement('canvas');tagC.width=256;tagC.height=64;const tagT=new T.CanvasTexture(tagC);tagT.colorSpace=T.SRGBColorSpace;
 const tag=new T.Mesh(new T.PlaneGeometry(1.5,.375),bent(new T.MeshBasicMaterial({map:tagT,transparent:true,fog:false,toneMapped:false,depthWrite:false})));scene.add(tag);
 function setTag(n){const x=tagC.getContext('2d');x.clearRect(0,0,256,64);x.fillStyle='#0a6f8d';x.beginPath();x.roundRect(2,4,252,56,28);x.fill();x.fillStyle='#fff';x.font='800 32px Nunito,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,128,33,228);tagT.needsUpdate=true}
-let gx=2,gz=0;
+let gx=2,gz=0,veg=0;
+const vname=v=>K.VEG[K.cleanVeg(v)][0],vicon=v=>K.VEG[K.cleanVeg(v)][1];
 const blob=new T.Mesh(new T.CircleGeometry(.42,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#0d3326',transparent:true,opacity:.2,depthWrite:false}));blob.position.y=.025;scene.add(blob);
-const prize=world.lettuce();hero.group.add(prize);prize.position.set(0,1.04,.40);prize.castShadow=true;
+const prize=world.prize();hero.group.add(prize);prize.position.set(0,1.04,.40);prize.castShadow=true;
 const HX=1.12;hero.group.scale.setScalar(HX);
 
 // ---------- sound (off until asked for)
@@ -53,9 +54,15 @@ function useSeed(n,list=[]){
   if(list.length)K.merge(seed,list);
   rivals=[...K.board(seed),b].sort((a,c)=>c.score-a.score);
   const top=K.board(seed)[0];
-  $('vs').textContent=list.length?`Beat ${list[0].name}'s ${S.weight(list[0].score)} lettuce`:top?`Best today: ${top.name}, ${S.weight(top.score)}`:`Today's race: beat ${S.weight(b.score)}`;
+  $('vs').textContent=list.length?`Beat ${list[0].name}'s ${S.weight(list[0].score)} ${vname(list[0].veg)}`:top?`Best today: ${top.name}, ${S.weight(top.score)}`:`Today's race: beat ${S.weight(b.score)}`;
 }
 const me=()=>K.cleanName($('name').value)||'Player';
+function pick(v){
+  veg=K.cleanVeg(v);store.set('lr-veg',veg);world.setVeg(veg);world.dress(prize,veg);
+  for(const e of document.querySelectorAll('.vn'))e.textContent=vname(veg);
+  [...$('veg').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===veg));
+}
+K.VEG.forEach(([n,e],i)=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label',n);b.onclick=()=>pick(i);$('veg').append(b)});
 function show(id){for(const i of['home','over','paused'])$(i).hidden=i!==id;$('title').hidden=$('share').hidden=id!=='home';$('hud').hidden=mode==='home'||mode==='over';$('btns').hidden=mode!=='run'}
 
 function start(){
@@ -89,17 +96,17 @@ let last=null;
 function finish(){
   const dead=s.hearts<=0;
   mode='over';world.clear();prize.visible=true;clock=0;beep(660,.4,'sine',.12,1320);
-  last={name:me(),score:s.g,pace:paceOf(s.pace)};
+  last={name:me(),score:s.g,pace:paceOf(s.pace),veg};
   const prev=K.board(seed).find(q=>q.name===last.name);
   const list=K.merge(seed,[last]),botRow=rivals.find(r=>r.bot);
   rivals=[...list,botRow].sort((a,b)=>b.score-a.score);
   const place=rivals.findIndex(r=>r.name===last.name)+1;
-  $('r1').textContent=place===1?'You lead the race':`${S.weight(s.g)} lettuce`;
+  $('r1').textContent=place===1?'You lead the race':`${S.weight(s.g)} ${vname(veg)}`;
   const ahead=[...rivals].reverse().find(r=>r.score>s.g&&r.name!==last.name);
   $('r2').textContent=(dead?'You ran out of hearts. ':'')+(place===1?'Nobody has grown a heavier one yet.':ahead?`${S.weight(ahead.score-s.g+1)} more beats ${ahead.name}.`:'')+(prev&&prev.score>s.g?` Your best is still ${S.weight(prev.score)}.`:'');
   $('s1').textContent=S.weight(s.g);$('s2').textContent=s.right+' / '+S.SEGS;$('s3').textContent=s.best;
-  $('rank').replaceChildren(...rivals.slice(0,7).map((r,i)=>{const l=document.createElement('li');if(r.name===last.name)l.className='me';for(const v of[i+1,r.name,S.weight(r.score)]){const q=document.createElement('span');q.textContent=v;l.append(q)}return l}));
-  const best=list.find(q=>q.name===last.name),msg=`I grew a ${S.weight(best.score)} lettuce in Lettuce Rush 🥬 Can you beat me? Same track, about a minute. \n${K.base()}#${K.encode(seed,list)}`;
+  $('rank').replaceChildren(...rivals.slice(0,7).map((r,i)=>{const l=document.createElement('li');if(r.name===last.name)l.className='me';for(const v of[i+1,vicon(r.veg)+' '+r.name,S.weight(r.score)]){const q=document.createElement('span');q.textContent=v;l.append(q)}return l}));
+  const best=list.find(q=>q.name===last.name),msg=`I grew a ${S.weight(best.score)} ${vname(best.veg)} in Lettuce Rush ${vicon(best.veg)} Can you beat me? Same track, about a minute. \n${K.base()}#${K.encode(seed,list)}`;
   $('wa').href='https://wa.me/?text='+encodeURIComponent(msg);$('ctext').value=msg;$('ctext').hidden=true;$('cmsg').textContent='';
   show('over');$('over').scrollTop=0;
 }
@@ -107,6 +114,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ctext').v
 $('play').onclick=()=>{if(!K.cleanName($('name').value)){$('name').focus();$('name').placeholder='Type a name first';return}start()};
 $('name').onkeydown=e=>{if(e.key==='Enter')$('play').click()};
 $('again').onclick=start;
+$('swap').onclick=()=>{useSeed(seed);mode='home';show('home');$('home').scrollTop=0};
 $('pz').onclick=pause;$('res').onclick=()=>{mode='run';show('')};
 $('quit').onclick=()=>{mode='home';world.clear();prize.visible=true;show('home')};
 function pause(){if(mode==='run'){mode='pause';show('paused')}}
@@ -193,7 +201,7 @@ function frame(t){
   document.body.classList.toggle('rush',rush);
   R.render(scene,cam);
 }
-$('name').value=store.get('lr-name')||'';
+$('name').value=store.get('lr-name')||'';pick(store.get('lr-veg')||0);
 if(!take(location.hash))useSeed(today);
 $('load').remove();show('home');requestAnimationFrame(frame);
 window.lettuceRush={get state(){return{mode,s,dist,lane,next,T0,x,y}},side,jump,start,finish,step,world};   // for testing

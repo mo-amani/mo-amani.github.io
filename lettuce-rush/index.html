@@ -3,7 +3,7 @@
 <title>Lettuce Rush</title>
 <meta name="claude:search" content="A 3D lane-running game for phones, set in an indoor lettuce farm. The player swipes to dodge and jump, and grabs the water, plant food or light the lettuce asks for so it grows. Heaviest lettuce wins. Friends compete on the same track through challenge links and a ranking. Similar in feel to Subway Surfers or Temple Run.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta property="og:title" content="Lettuce Rush"><meta property="og:description" content="One quick run. Grow the heaviest lettuce. Beat your friends.">
+<meta property="og:title" content="Lettuce Rush"><meta property="og:description" content="One quick run. Pick your vegetable, grow it big. Beat your friends.">
 <style>
 @font-face{font-family:'Lilita One';font-weight:400;src:url(lib/lilita-one-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Nunito';font-weight:600;src:url(lib/nunito-latin-600-normal.woff2) format('woff2')}
@@ -44,7 +44,13 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,summary:focus-visibl
 .sheet p b{color:#b41d57}
 input{font:600 16px Nunito,sans-serif;width:100%;min-height:48px;border-radius:14px;border:2px solid #b9d79a;padding:8px 14px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 label{display:grid;gap:4px;font-weight:800}
+#veg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:4px}
+#veg button{padding:0;font-size:28px;border:3px solid transparent}
+#veg button[aria-pressed=true]{background:#fff;border-color:var(--pink)}
+#home .go{position:sticky;bottom:6px;z-index:1}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{grid-template-columns:repeat(3,1fr);gap:8px}.three button{padding:8px 6px;font-size:16px}
+@media(max-height:680px) and (max-aspect-ratio:1/1){#home{max-height:78%;gap:8px;padding-top:14px}#home>p{font-size:15px!important}}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 ol li{display:grid;grid-template-columns:28px 1fr auto;padding:8px 12px;border-radius:12px;background:#e6f3d0;font-weight:800}
 ol li.me{background:var(--leaf)}
@@ -61,7 +67,7 @@ details p{font-size:15px;margin-bottom:8px}
 </style></head><body>
 <canvas id="c" aria-label="Game view"></canvas>
 <div id="hud" hidden>
-  <div id="top"><div><small>Hearts</small><span class="num" id="hearts" role="img"></span></div><div style="text-align:center"><small>Your lettuce</small><span class="num" id="gram">0 g</span></div><div style="text-align:right"><small>Growth</small><span class="num" id="mul">×1</span></div></div>
+  <div id="top"><div><small>Hearts</small><span class="num" id="hearts" role="img"></span></div><div style="text-align:center"><small>Your <span class="vn">lettuce</span></small><span class="num" id="gram">0 g</span></div><div style="text-align:right"><small>Growth</small><span class="num" id="mul">×1</span></div></div>
   <div id="bar"><i></i></div>
   <div id="want"><span id="wi" style="display:flex"></span><span id="wt"></span></div>
   <div id="rv"></div><div id="toast" role="status"></div>
@@ -71,8 +77,9 @@ details p{font-size:15px;margin-bottom:8px}
 <claude-share id="share" style="position:fixed;right:10px;bottom:10px;z-index:3;--claude-background:#fff;--claude-color:#0d3326;--claude-height:44px"></claude-share>
 <section id="home" class="sheet" hidden>
   <h2 id="vs" style="font-size:25px"></h2>
-  <p style="font-size:18px">Your lettuce asks for water, plant food or light. <b>Grab the right one, dodge the rest.</b> Heaviest lettuce wins.</p>
+  <p style="font-size:18px">Your <span class="vn">lettuce</span> asks for water, plant food or light. <b>Grab the right one, dodge the rest.</b> Heaviest vegetable wins.</p>
   <label>Your name<input id="name" maxlength="12" autocomplete="off" placeholder="Shown to your friends"></label>
+  <div><b id="vl">You are growing: <span class="vn">lettuce</span></b><div id="veg" role="group" aria-labelledby="vl"></div></div>
   <button class="go" id="play">Start growing</button>
   <details><summary>Got a challenge from a friend?</summary><label>Paste the whole message or link<input id="paste" autocomplete="off"></label><p id="pmsg" role="status"></p></details>
   <details><summary>Controls and credits</summary><p>Swipe left or right to change lane, up to jump, down to land fast. Arrow keys work too. Three right in a row grows faster. A pink star lets you smash through everything.</p><p>Inspired by the hydroponic lettuce research “OptiDose” (Karimzadeh, McAllister and Ahamed, 2026).</p></details>
@@ -82,12 +89,12 @@ details p{font-size:15px;margin-bottom:8px}
   <div class="st"><div><span class="num" id="s1"></span><small>final weight</small></div><div><span class="num" id="s2"></span><small>right picks</small></div><div><span class="num" id="s3"></span><small>best run in a row</small></div></div>
   <ol id="rank"></ol>
   <a class="btn wa" id="wa" target="_blank" rel="noopener">Challenge friends on WhatsApp</a>
-  <div class="two"><button id="copy">Copy challenge</button><button id="again">Play again</button></div>
+  <div class="two three"><button id="copy">Copy challenge</button><button id="again">Play again</button><button id="swap">Change vegetable</button></div>
   <p id="cmsg" role="status"></p><input id="ctext" readonly hidden aria-label="Challenge message">
 </section>
 <section id="paused" class="sheet" hidden><h2 style="font-size:32px">Paused</h2><button class="go" id="res">Keep running</button><button id="quit">Quit this run</button></section>
 <div id="load"><h1>Lettuce Rush</h1><p id="lmsg">Setting up the farm…</p></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=2"></script>
 <script>addEventListener('error',e=>{const m=document.getElementById('lmsg');if(m)m.textContent='The game could not load. Check your connection and open the link again.'},true)</script>
 </body></html>

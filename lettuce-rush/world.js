@@ -32,9 +32,9 @@ function mergeUV(list){
   for(const g of list){P.push(...g.attributes.position.array);U.push(...g.attributes.uv.array);N.push(...g.attributes.normal.array);for(const i of g.index.array)I.push(i+n);n+=g.attributes.position.count}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);return g;
 }
-export function lettuceGeo(){
+export function lettuceGeo(rings=[[5,.42,1.35],[7,.68,.95],[9,.95,.5]]){
   const P=[],C=[],I=[],a=new T.Color('#3f9322'),b=new T.Color('#bfe86a'),c=new T.Color;let n=0;
-  [[5,.42,1.35],[7,.68,.95],[9,.95,.5]].forEach(([k,len,up],r)=>{
+  rings.forEach(([k,len,up],r)=>{
     for(let j=0;j<k;j++){
       const th=j/k*6.283+r*.5,ct=Math.cos(th),st=Math.sin(th);
       for(let v=0;v<=4;v++)for(let u=0;u<=4;u++){
@@ -48,6 +48,42 @@ export function lettuceGeo(){
   });
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return g;
 }
+// The other vegetables, same order as VEG in share.js. Each stands on y=0 and is about as big as the lettuce.
+const lathe=(pts,n=18)=>new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),n);
+const warp=(g,f)=>{const p=g.attributes.position,v=new T.Vector3;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);f(v);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
+// n pointed leaves fanning out from height y; tilt 0 is straight up, 1.57 is flat
+const fan=(n,len,w,tilt,y,c,r0=0)=>Array.from({length:n},(_,i)=>[new T.ConeGeometry(w,len,5).scale(1,1,.3).translate(0,len/2,0).rotateX(tilt).translate(0,y,r0).rotateY(i/n*6.283+tilt),c]);
+const stalk=(r,h,y,c='#3f8f2a')=>[new T.CylinderGeometry(r*.8,r,h,8).translate(0,y+h/2,0),c];
+function tomatoGeo(){
+  const body=warp(new T.SphereGeometry(.74,24,14),v=>{const a=Math.atan2(v.z,v.x),r=Math.hypot(v.x,v.z)/.74,k=1+.035*Math.cos(a*5)*r;v.x*=k;v.z*=k;v.y=v.y*.84+.62-(v.y>0?.16*Math.exp(-r*r*9):0)});
+  return merge([[body,'#e8301c'],...fan(6,.46,.1,1.35,1.12,'#3f9a2c'),stalk(.06,.28,1.06)]);
+}
+function carrotGeo(){
+  const pts=[[0,0]];for(let i=1;i<=12;i++){const t=i/12;pts.push([.40*Math.pow(t,.62)+(i%3===0?.018:0),t*1.0])}pts.push([.3,1.08],[0,1.09]);
+  return merge([[lathe(pts),'#ff7a14'],...fan(5,.5,.09,.25,1.04,'#58b530'),...fan(7,.46,.09,.7,1.04,'#3f9a2c')]);
+}
+function aubergineGeo(){
+  return merge([[lathe([[0,0],[.22,.03],[.39,.13],[.48,.3],[.49,.46],[.42,.68],[.32,.88],[.25,1.04],[.16,1.13],[0,1.15]],20),'#5a2090'],
+    [lathe([[.31,.93],[.28,1.06],[.18,1.17],[0,1.2]],14),'#4a9a34'],...fan(5,.3,.1,2.75,1.12,'#4a9a34',.17),stalk(.07,.24,1.16)]);
+}
+function chilliGeo(){
+  const one=(turn,h,c)=>{
+    const bendIt=v=>{const t=1-v.y/1.1;v.x+=.34*t*t;v.y*=h;v.x+=.17};
+    return[[warp(lathe([[0,0],[.05,.08],[.11,.28],[.17,.55],[.21,.82],[.2,1],[.12,1.08],[0,1.1]],12),bendIt).rotateY(turn),c],
+      [warp(lathe([[.17,1.02],[.15,1.1],[.06,1.15],[0,1.16]],10),bendIt).rotateY(turn),'#3f9a2c'],
+      [warp(new T.CylinderGeometry(.03,.045,.26,7).translate(0,1.25,0),bendIt).rotateY(turn),'#3f9a2c']]};
+  return merge([...one(.2,1,'#e01f26'),...one(2.3,.92,'#f03a20'),...one(4.4,.96,'#d3161f')]);
+}
+function broccoliGeo(){
+  const lump=(r,x,y,z,c)=>[warp(new T.SphereGeometry(r,12,8),v=>{const k=1+.09*Math.sin(v.x*23+x*9)*Math.sin(v.y*21)*Math.sin(v.z*22+z*7);v.multiplyScalar(k);v.x+=x;v.y+=y;v.z+=z}),c];
+  const l=[[lathe([[0,0],[.24,.01],[.21,.25],[.24,.45],[.42,.68],[0,.72]],12),'#a8d07a'],lump(.42,0,.98,0,'#3f9a3a')];
+  for(let i=0;i<7;i++){const a=i/7*6.283;l.push(lump(.3,Math.cos(a)*.46,.78+.06*(i%2),Math.sin(a)*.46,i%2?'#2f8433':'#38913a'))}
+  for(let i=0;i<4;i++){const a=i/4*6.283+.4;l.push(lump(.24,Math.cos(a)*.27,1.16,Math.sin(a)*.27,'#4aa843'))}
+  return merge(l);
+}
+const VEGGEO=[lettuceGeo,tomatoGeo,carrotGeo,aubergineGeo,chilliGeo,broccoliGeo],SHINE=[.8,.3,.6,.25,.28,.8],made=[];
+// plain: in the runner's hands; shelf: growing out of a ring of leaves
+const vegGeo=i=>made[i]||=(()=>{const plain=VEGGEO[i]();return{plain,shelf:i?merge([[lettuceGeo([[6,.95,.35]])],[plain.clone().translate(0,.12,0)]]):plain}})();
 function floorTex(){
   const k=document.createElement('canvas');k.width=512;k.height=512;const x=k.getContext('2d');
   x.fillStyle='#e9f3e4';x.fillRect(0,0,512,512);
@@ -89,8 +125,11 @@ export function makeWorld(scene,R){
   for(let i=0;i<N;i++){lamps.setMatrixAt(i,m.makeTranslation(0,0,8-i*S));halos.setMatrixAt(i,m)}
   for(let i=0;i<N;i++)bays.setMatrixAt(i,m.makeTranslation(0,0,8-i*S));
   // lettuce
-  const lg=lettuceGeo(),PER=4,LN=N*PER*4,let_=new T.InstancedMesh(lg,lam('#fff',{vertexColors:true,side:T.DoubleSide,roughness:.8,envMapIntensity:.45}),LN);let_.frustumCulled=false;scroll.add(let_);
-  const col=new T.Color;for(let i=0;i<LN;i++)let_.setColorAt(i,col.setHSL(.25+.05*Math.sin(i*7.7),.45,.66+.1*Math.sin(i*3.1)));
+  const lg=vegGeo(0).plain,PER=4,LN=N*PER*4,let_=new T.InstancedMesh(lg,lam('#fff',{vertexColors:true,side:T.DoubleSide,roughness:.8,envMapIntensity:.45}),LN);let_.frustumCulled=false;scroll.add(let_);
+  const col=new T.Color;
+  function setVeg(v){let_.geometry=vegGeo(v).shelf;let_.material.roughness=SHINE[v];
+    for(let i=0;i<LN;i++)let_.setColorAt(i,v?col.setScalar(.9+.1*Math.sin(i*3.1)):col.setHSL(.25+.05*Math.sin(i*7.7),.45,.66+.1*Math.sin(i*3.1)));let_.instanceColor.needsUpdate=true}
+  setVeg(0);
   function grow(g,health){
     const s=.24+.8*Math.cbrt(Math.min(1.3,Math.max(1,g)/3000));let k=0;
     for(let i=0;i<N;i++)for(let j=0;j<PER;j++)for(const sd of[-1,1])for(const y of[.7,2.23]){
@@ -146,8 +185,9 @@ export function makeWorld(scene,R){
       track.add(g);return{g,items,orbs,walls};
     });
   }
-  return{grow,build,track,burst,parts,fever,mood,sun,sky,rows:()=>rows,clear(){track.clear();rows=[]},
-    lettuce(){return new T.Mesh(lg,lam('#fff',{vertexColors:true,side:T.DoubleSide,roughness:.7,envMapIntensity:.5}))},
+  return{grow,setVeg,build,track,burst,parts,fever,mood,sun,sky,rows:()=>rows,clear(){track.clear();rows=[]},
+    prize(){return new T.Mesh(lg,lam('#fff',{vertexColors:true,side:T.DoubleSide,roughness:.7,envMapIntensity:.5}))},
+    dress(o,v){o.geometry=vegGeo(v).plain;o.material.roughness=SHINE[v]},
     move(dist,t){
       scroll.position.z=((dist%S)+S)%S;ft.offset.y=dist/5.25;track.position.z=dist;
       for(const r of rows){const w=r.g.position.z+dist;r.g.visible=w>-60&&w<6;if(!r.g.visible)continue;
