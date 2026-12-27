@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Locked in the lab | Mo Amani</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="description" content="A small 3D escape room.">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+<link rel="preload" href="/assets/home/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(/assets/home/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#070d0e;color:#fff;font:17px/1.45 Archivo,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas.hot{cursor:pointer}
+button,.b{font:650 17px Archivo,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:6px;background:#e6c46f;color:#10201f;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:hover,.b:hover{background:#fff}
+.q{background:#0c1718d9;color:#fff}.q:hover{background:#24484a}:focus-visible{outline:3px solid #e6c46f;outline-offset:3px}
+[hidden]{display:none!important}
+.top{position:fixed;left:max(16px,env(safe-area-inset-left));right:16px;top:max(14px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none}.top>*{pointer-events:auto}#time{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:650;background:#0c1718d9;border-radius:6px;padding:11px 14px}
+.bot{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+#say{max-width:560px;background:#0c1718e8;border-radius:6px;padding:12px 18px;text-align:center;font-size:18px;opacity:0;transition:opacity .25s}#say.on{opacity:1}
+.mv{display:flex;gap:8px}.mv>*{pointer-events:auto}.mv svg{display:block;width:22px;height:22px}
+.sr{position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.card{position:fixed;inset:0;display:grid;align-content:center;justify-items:start;padding:clamp(20px,6vw,90px);background:linear-gradient(90deg,#070d0ef2,#070d0e99 70%,#070d0e44);overflow:auto}
+h1{font-size:clamp(46px,9vw,132px);font-stretch:120%;font-weight:800;letter-spacing:-.035em;line-height:.9;max-width:8em;margin-bottom:24px}.card p{font-size:clamp(18px,1.7vw,23px);max-width:34em;margin-bottom:26px}
+#end h1{font-size:clamp(42px,7vw,100px)}.r{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){.top{gap:6px}.top>*{padding:8px 11px!important;font-size:15px;white-space:nowrap}#say{font-size:17px}}
+</style></head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="top" id="hud" hidden><a class="b q" href="/">Leave</a><button class="q" id="hint">Hint</button><button class="q" id="snd" aria-pressed="true">Sound on</button><span id="time">0:00</span></div>
+<div class="bot"><div id="say" role="status" aria-live="polite"></div><div class="mv" id="mv" hidden><button class="q" id="lf" aria-label="Turn left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 4l-8 8 8 8"/></svg></button><button id="bk" hidden>Step back</button><button class="q" id="rt" aria-label="Turn right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 4l8 8-8 8"/></svg></button></div></div>
+<div class="sr" id="keys" role="group" aria-label="Things in the lab"></div>
+<main>
+<section class="card" id="intro"><h1>Locked in the lab</h1><p>You pulled the loose fibre. The door shut behind you and the power is out. Find your way out to see what’s behind the door.</p><div class="r"><button id="go" disabled>Opening the lab</button><a class="b q" href="/">Go back</a></div></section>
+<section class="card" id="end" hidden><h1 tabindex="-1">You’re out.</h1><p id="res"></p><div class="r"><a class="b" href="/projects/">Step into Projects</a><button class="q" id="again">Lock me in again</button></div></section>
+</main>
+<script type="module" src="escape.js"></script>
+</body></html>
