@@ -16,7 +16,7 @@ function stage(cv,init,draw){
  new ResizeObserver(size).observe(cv);new IntersectionObserver(e=>{vis=e.at(-1).isIntersecting;wake()},{rootMargin:'60px'}).observe(cv);return S}
 
 const data=fetch('/assets/home/data.json').then(r=>r.json());
-if($('#hero'))import('./hero.js').then(m=>m.hero(still,data)).catch(e=>{console.warn('Fibre view unavailable',e);$('#hero').classList.add('plain')});
+if($('#hero'))import('./hero.js?v=4').then(m=>m.hero(still,data)).catch(e=>{console.warn('Fibre view unavailable',e);$('#hero').classList.add('plain')});
 function nozzle(g,x,y,s,m){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#d9a441';g.beginPath();g.moveTo(-3,0);g.lineTo(3,0);g.lineTo(11,-13);g.lineTo(11,-22);g.lineTo(-11,-22);g.lineTo(-11,-13);g.fill();g.fillStyle='#8d9793';g.fillRect(-7,-40,14,18);g.fillStyle=m?BAM:INK;g.fillRect(-2.5,-54,5,14);g.restore()}
 
 /* ---------- paper figures ---------- */
@@ -88,6 +88,11 @@ fun(cv){let E,tips,off,og,pulse,sig,next=0,age=0;const reset=S=>{off=document.cr
   sig.copyWithin(0,1);sig[159]=s?1:sig[158]*.72+(Math.random()-.5)*.05;g.fillStyle='#1d1712cc';g.fillRect(0,h-58,w,58);g.strokeStyle='#7fd6e8';g.lineWidth=2;g.beginPath();for(let i=0;i<160;i++)g.lineTo(i/159*w,h-20-sig[i]*28);g.stroke();return !still});
  function grow(S,dt){const born=[];for(const k of tips){const st=Math.min(2.6,dt*70);let a=k.a+(Math.random()-.5)*.34;if(S.on){if(k.f&&Math.hypot(S.mx-k.f[0],S.my-k.f[1])>90)k.f=null;if(!k.f&&Math.hypot(S.mx-k.x,S.my-k.y)<70)k.f=[S.mx,S.my];if(!k.f){let d=Math.atan2(S.my-k.y,S.mx-k.x)-a;d=Math.atan2(Math.sin(d),Math.cos(d));a+=d*.05}}k.a=a;const x=k.x+Math.cos(a)*st,y=k.y+Math.sin(a)*st;og.strokeStyle=`rgba(243,231,208,${.4+k.w*.17})`;og.lineWidth=k.w;og.beginPath();og.moveTo(k.x,k.y);og.lineTo(x,y);og.stroke();k.x=x;k.y=y;k.l+=st;k.n.push([x,y]);k.w=Math.max(.7,k.w*.9985);if(Math.random()<st*.013&&tips.length+born.length<150&&E.length<420){const e={n:k.n,p:k.p,pi:k.pi};born.push({f:k.f,x,y,a:a+(Math.random()<.5?-1:1)*(.45+Math.random()*.4),l:0,w:k.w*.8,n:[[x,y]],p:e,pi:k.n.length-1})}if(x<-8||y<-8||x>S.w+8||y>S.h-50||k.l>S.w*.6)k.dead=1}for(const k of tips)if(k.dead||k.l>30&&!k.in){k.in=1;E.push(k)}tips=tips.filter(k=>!k.dead).concat(born)}}};
 document.querySelectorAll('[data-fig]').forEach(c=>FIG[c.dataset.fig](c));
+
+/* ---------- game pictures: the pointer wipes from the opening scene to gameplay; on touch, scrolling does ---------- */
+document.querySelectorAll('.wipe').forEach(el=>{let x=0,to=0,run=false,over=false;const step=()=>{x+=(to-x)*.16;if(Math.abs(to-x)<.05){x=to;run=false}el.style.setProperty('--x',x+'%');if(run)requestAnimationFrame(step)},go=v=>{to=v;if(still){x=v;el.style.setProperty('--x',v+'%')}else if(!run){run=true;step()}};
+ el.addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const r=el.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;over=true;go(clamp((f-.04)/.92)*100)});el.addEventListener('pointerleave',()=>{over=false;go(0)});
+ if(matchMedia('(pointer:coarse)').matches){const sc=()=>{const r=el.getBoundingClientRect(),h=innerHeight;if(r.bottom>0&&r.top<h)go(clamp((h*.5-r.top)/(h*.42))*100)};addEventListener('scroll',sc,{passive:true});sc()}});
 
 /* ---------- experience rail: two filaments laid as you scroll ---------- */
 if($('#rail')){const r=$('#rail'),ps=[...r.children];let len=[1,1];const mk=()=>{const h=r.clientHeight;let a='M14 6',b='M26 6',y=6;const li=[...document.querySelectorAll('.path li')],o=r.getBoundingClientRect().top;for(const e of li){const q=e.getBoundingClientRect().top-o+14;a+=`L14 ${q-26}Q14 ${q-10} 26 ${q}T14 ${q+26}`;b+=`L26 ${q-26}Q26 ${q-10} 14 ${q}T26 ${q+26}`}a+=`L14 ${h}`;b+=`L26 ${h}`;ps[0].setAttribute('d','M20 6V'+h);ps[1].setAttribute('d',a);ps[2].setAttribute('d',b);len=[ps[1].getTotalLength(),ps[2].getTotalLength()];len.forEach((l,i)=>ps[i+1].style.strokeDasharray=l);go()};
