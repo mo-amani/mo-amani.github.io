@@ -1,8 +1,8 @@
 // A small Dutch canal town: gabled houses, bridges, market, gardens, park and mill.
 import * as T from 'three';
-import {scene,Q,WATER,water,env,HOME} from './engine.js?v=12';
-import {Batch,M,mtx,rbox,lathe,tube,bar,label,solid,solidAt,rng} from './kit.js?v=12';
-import {wall} from './home.js?v=12';
+import {scene,Q,WATER,water,env,HOME} from './engine.js?v=13';
+import {Batch,M,mtx,rbox,lathe,tube,bar,label,solid,solidAt,rng} from './kit.js?v=13';
+import {wall} from './home.js?v=13';
 export const city=new T.Group,anim=[],lanterns=[],perch={};scene.add(city);
 const R=rng(1602),rr=(a,b)=>a+(b-a)*R(),pick=a=>a[R()*a.length|0];
 const BRICK=['#96594a','#80483e','#a8705a','#6f4238','#b08c70','#8a6252','#664c45','#a67e64'],DOOR=['#123f34','#1d2f4f','#5b1a1f','#1b1b1d','#2f5a3a','#7a5a1f'],CREAM='#f3ede0';

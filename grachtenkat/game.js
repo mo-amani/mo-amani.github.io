@@ -1,12 +1,12 @@
 // Being the cat: moving, seeing, wanting, and getting away with things.
 import * as T from 'three';
-import * as V from './engine.js?v=12';
-import {M,solid,near,ground,ray,dyn,mtx} from './kit.js?v=12';
-import {Cat} from './cat.js?v=12';
-import {buildHome,home,things,spots,thing} from './home.js?v=12';
-import {buildCity,city,anim,lanterns,perch,spotsOut,bridgeY} from './city.js?v=12';
-import {buildLife,updateLife,L} from './life.js?v=12';
-import * as A from './sound.js?v=12';
+import * as V from './engine.js?v=13';
+import {M,solid,near,ground,ray,dyn,mtx} from './kit.js?v=13';
+import {Cat} from './cat.js?v=13';
+import {buildHome,home,things,spots,thing} from './home.js?v=13';
+import {buildCity,city,anim,lanterns,perch,spotsOut,bridgeY} from './city.js?v=13';
+import {buildLife,updateLife,L} from './life.js?v=13';
+import * as A from './sound.js?v=13';
 const {scene,camera,env,look,Q,calm,touch}=V,$=i=>document.getElementById(i),store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const pause=()=>new Promise(r=>setTimeout(r,20)),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 await pause();V.resize();V.setTime(8.7);
@@ -96,8 +96,8 @@ function options(){
   return o.sort((a,b)=>a[0]-b[0]);
 }
 function drink(x,z){face(x,z);doPose('eat',4,()=>{need.water=1;done('drink')})}
-function callHuman(){A.meow(1,.35);me.meow=1;const h=L.owner;if(h.st==='sit'&&bowl<=0&&P.inside){h.st='fill';h.path=[[.55,-2.9],[0,-4.6],[-.6,-5.6],[-1.5,-6.05]];say('“Coming, Flash!”','Good human.')}}
-function meow(){me.meow=1;P.meowT=.6;if(P.inside&&bowl<=0&&need.food<.75)callHuman();else A.meow(.94+Math.random()*.15,.32,Math.random()<.25?1:0)}
+function callHuman(){P.meowT=P.meowD=A.meow(1,.35);const h=L.owner;if(h.st==='sit'&&bowl<=0&&P.inside){h.st='fill';h.path=[[.55,-2.9],[0,-4.6],[-.6,-5.6],[-1.5,-6.05]];say('“Coming, Flash!”','Good human.')}}
+function meow(){if(P.inside&&bowl<=0&&need.food<.75)callHuman();else P.meowT=P.meowD=A.meow(.94+Math.random()*.15,.32,Math.random()<.25?1:0)}
 function swipe(){if(P.swiping)return;P.swiping=.001;P.swiped=false}
 function strike(){fwd.set(Math.sin(P.yaw),0,Math.cos(P.yaw));const cx=P.pos.x+fwd.x*.3,cz=P.pos.z+fwd.z*.3;let n=0;A.hiss(1800,.09,.05);
   for(const t of things){const p=t.m.position,d=Math.hypot(p.x-cx,p.z-cz);if(d<.34+t.r&&p.y>P.pos.y-.35&&p.y<P.pos.y+.5){t.rest=false;const k=t.round?1.5:1;t.v.set(fwd.x*1.5*k+(Math.random()-.5)*.4,.7,fwd.z*1.5*k+(Math.random()-.5)*.4);t.w.set(fwd.z*6,Math.random()*4-2,-fwd.x*6);t.fell=p.y;n++;if(t.toy)done('wool');need.fun=cl(need.fun+.06)}}
@@ -160,7 +160,7 @@ function player(dt){
   if(P.mode==='climb')me.pose('move',{v:1.1});else if(P.mode==='free'){if(P.mantle)me.pose('up');else if(P.swim)me.pose('move',{v:1.5});else if(P.air)me.pose(P.v.y>-.6?'up':'down');else if(P.swiping)me.pose('swipe',{u:P.swiping});else if(P.shake>0)me.pose('shake');else if(P.sneak)me.pose('crouch',{v:sp});else if(sp>.12)me.pose('move',{v:sp});else{P.idle=(P.idle||0)+dt;me.pose('stand')}if(sp>.12||P.air)P.idle=0;if(P.idle>14&&!P.air&&!P.swim){P.idle=0;doPose(Math.random()<.5?'sit':'groom',0)}}
   if(P.mode==='free'&&!P.air&&!P.mantle&&sp>.05){const g=cl((sp-1)/1.6),r=cl((sp-3.2)/1.6),S=(.21+.12*g+.17*r)*Math.min(1,.45+sp),D=.64-.14*g-.12*r;me.phase+=sp/(S/D)*dt;stepD+=sp*dt;if(stepD>S*(r>.5?1.3:.8)&&!P.swim){stepD=0;A.step(P.ground?.soft?'soft':P.inside?'wood':p.z<-10||p.x>48?'grass':'stone',P.sneak?.3:.6+sp*.16)}if(P.swim)me.phase+=dt*1.2}
   if(P.wasSwim&&!P.swim){P.shake=1.3;say('Undignified.','Wash with G to dry off.')}P.wasSwim=P.swim;P.shake=Math.max(0,(P.shake||0)-dt);
-  P.meowT=Math.max(0,(P.meowT||0)-dt);me.meow=P.meowT>0?Math.sin(P.meowT/.6*Math.PI):0;
+  P.meowT=Math.max(0,(P.meowT||0)-dt);me.meow=P.meowT>0?Math.sin(P.meowT/P.meowD*Math.PI):0;
   // diary moments that just happen
   if(!P.inside&&P.wasIn&&p.z>-.2&&Math.abs(p.x-2.7)<.5)done('out');P.wasIn=P.inside||(P.wasIn&&p.z<.4&&p.z>-.3);if(P.ground===L.barge.col||P.ground===L.barge.box)done('boat');
   if(p.x>50.5&&p.x<75.5&&p.z>22.8&&p.z<36.5&&p.y<.2&&sp>.2){tulT+=dt;if(tulT>3)done('tulip')}

@@ -1,6 +1,6 @@
 // Building blocks: painted textures, materials, merged geometry, colliders.
 import * as T from 'three';
-import {Q,scene,env} from './engine.js?v=12';
+import {Q,scene,env} from './engine.js?v=13';
 export function rng(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const R=rng(7),rr=(a,b)=>a+(b-a)*R();
 const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};

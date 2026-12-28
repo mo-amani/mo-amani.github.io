@@ -1,7 +1,7 @@
 // The ground-floor flat: a sunny canal room with the sofa from the photo, and a kitchen on the garden side.
 import * as T from 'three';
-import {scene,HOME} from './engine.js?v=12';
-import {Batch,M,mtx,rbox,pillow,tube,lathe,bar,label,solid,solidAt,rng} from './kit.js?v=12';
+import {scene,HOME} from './engine.js?v=13';
+import {Batch,M,mtx,rbox,pillow,tube,lathe,bar,label,solid,solidAt,rng} from './kit.js?v=13';
 export const home=new T.Group,things=[],spots={};scene.add(home);
 const R=rng(11);
 export function wall(b,mat,color,pts,t,holes,mx){          // flat outline with real openings

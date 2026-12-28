@@ -1,7 +1,7 @@
 // The cat: sculpted from the photo of a seal-point with a chocolate saddle, blue eyes and a short, blunt tail.
 import * as T from 'three';
-import {Q,env} from './engine.js?v=12';
-import {ell,cap,skin,geometry,bones,axis,Rig} from './sculpt.js?v=12';
+import {Q,env} from './engine.js?v=13';
+import {ell,cap,skin,geometry,bones,axis,Rig} from './sculpt.js?v=13';
 const J={root:[0,0,0],hips:[0,.245,-.17,'root'],spine:[0,.255,-.06,'hips'],chest:[0,.25,.06,'spine'],neck:[0,.272,.125,'chest'],head:[0,.335,.19,'neck'],
   earL:[.026,.372,.186,'head'],earR:[-.026,.372,.186,'head'],
   tail1:[0,.262,-.225,'hips'],tail2:[0,.262,-.275,'tail1'],tail3:[0,.258,-.325,'tail2'],tail4:[0,.252,-.37,'tail3']};

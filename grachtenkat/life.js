@@ -1,10 +1,10 @@
 // Everybody else: your human, people out walking, cyclists, other cats, mice, birds and boats.
 import * as T from 'three';
-import {scene,WATER,env,Q} from './engine.js?v=12';
-import {ell,cap,dist,field,nets,skin,geometry,bones,axis,Rig} from './sculpt.js?v=12';
-import {Batch,M,mtx,rbox,lathe,solid,rng} from './kit.js?v=12';
-import {bikeGeo} from './city.js?v=12';
-import {Cat} from './cat.js?v=12';
+import {scene,WATER,env,Q} from './engine.js?v=13';
+import {ell,cap,dist,field,nets,skin,geometry,bones,axis,Rig} from './sculpt.js?v=13';
+import {Batch,M,mtx,rbox,lathe,solid,rng} from './kit.js?v=13';
+import {bikeGeo} from './city.js?v=13';
+import {Cat} from './cat.js?v=13';
 const R=rng(99),rr=(a,b)=>a+(b-a)*R(),pick=a=>a[R()*a.length|0];
 const J={root:[0,0,0],hips:[0,.95,0,'root'],spine:[0,1.12,0,'hips'],chest:[0,1.30,0,'spine'],neck:[0,1.49,0,'chest'],head:[0,1.57,.01,'neck']};
 for(const[s,x]of[['L',1],['R',-1]])Object.assign(J,{['arm'+s]:[.185*x,1.42,0,'chest'],['fore'+s]:[.235*x,1.15,0,'arm'+s],['hand'+s]:[.275*x,.91,.02,'fore'+s],['thigh'+s]:[.088*x,.92,0,'hips'],['shin'+s]:[.095*x,.50,.012,'thigh'+s],['foot'+s]:[.095*x,.085,0,'shin'+s]});
