@@ -3,7 +3,7 @@
 // v has one digit per player, an index into VEG. Links from before the picker have no v part: all lettuce.
 export const VEG=[['lettuce','🥬'],['tomato','🍅'],['carrot','🥕'],['aubergine','🍆'],['chilli','🌶️'],['broccoli','🥦']];
 export const cleanVeg=v=>VEG[v]?+v:0;
-export const LINK='https://muhamadamani.github.io/lettuce-rush/';                       // public address, used when the game runs inside a frame
+export const LINK='https://mo-amani.github.io/lettuce-rush/';                       // public address, used when the game runs inside a frame
 export const base=()=>(self===top&&/^https?:/.test(location.protocol)?'':LINK)||location.href.split('#')[0];
 const enc=new TextEncoder,dec=new TextDecoder;
 const hex=s=>[...enc.encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');

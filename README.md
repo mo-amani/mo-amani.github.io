@@ -1,8 +1,8 @@
-# muhamadamani.github.io
+# mo-amani.github.io
 
 The personal website of **Muhamad Amani**, computational engineer and postdoctoral researcher at TU Delft, working on topology optimisation, 3D printing and sustainable materials.
 
-**Visit:** [muhamadamani.github.io](https://muhamadamani.github.io) · [Google Scholar](https://scholar.google.com/citations?user=l0rNYxUAAAAJ&hl=en) · [ORCID](https://orcid.org/0000-0001-9647-3109) · [LinkedIn](https://www.linkedin.com/in/m-amani/)
+**Visit:** [mo-amani.github.io](https://mo-amani.github.io) · [Google Scholar](https://scholar.google.com/citations?user=l0rNYxUAAAAJ&hl=en) · [ORCID](https://orcid.org/0000-0001-9647-3109) · [LinkedIn](https://www.linkedin.com/in/m-amani/)
 
 ## Games
 
@@ -10,9 +10,9 @@ Three free 3D games that run in the browser, on a computer or a phone. Nothing t
 
 | Game | What you do |
 |---|---|
-| [**Flash: King of the Canal**](https://muhamadamani.github.io/grachtenkat/) | Live as Flash the cat. Wake up on the sofa, slip out through the cat flap and explore a Dutch canal town through his eyes. |
-| [**Lettuce Rush**](https://muhamadamani.github.io/lettuce-rush/) | Pick your favourite vegetable, then dodge and jump through ten levels of an indoor farm, each with its own goal and achievement. |
-| [**Hypha Rush**](https://muhamadamani.github.io/hypha-rush/) | Steer the growing tip of a fungus through dark soil and link every tree root before the sugar runs out. |
+| [**Flash: King of the Canal**](https://mo-amani.github.io/grachtenkat/) | Live as Flash the cat. Wake up on the sofa, slip out through the cat flap and explore a Dutch canal town through his eyes. |
+| [**Lettuce Rush**](https://mo-amani.github.io/lettuce-rush/) | Pick your favourite vegetable, then dodge and jump through ten levels of an indoor farm, each with its own goal and achievement. |
+| [**Hypha Rush**](https://mo-amani.github.io/hypha-rush/) | Steer the growing tip of a fungus through dark soil and link every tree root before the sugar runs out. |
 
 All three are built with [Three.js](https://threejs.org). Scores and progress stay in your own browser.
 

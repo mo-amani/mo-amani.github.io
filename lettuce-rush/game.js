@@ -4,7 +4,7 @@ import {makeRunner} from './runner.js?v=3';
 import {makeWorld,bend,bent,LANE,DL} from './world.js?v=4';
 import {TEX} from './tex.js?v=3';
 import {makeFilm} from '../assets/games/film.js?v=2';
-import * as K from './share.js?v=2';
+import * as K from './share.js?v=3';
 import * as V from './levels.js?v=4';
 const $=i=>document.getElementById(i);
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
