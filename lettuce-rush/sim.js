@@ -19,19 +19,13 @@ export function makeTrack(seed){
   }
   return out;
 }
-export const newState=()=>({i:0,g:0,combo:0,best:0,right:0,hearts:3,pace:[0]});
+export const newState=()=>({i:0,g:0,combo:0,best:0,right:0,hearts:3,pace:[0],cnt:[0,0,0],jump:0,orb:0,smash:0,five:0});
 export const mult=s=>Math.min(5,1+Math.floor(s.combo/3));
 export function give(s,kind,want){          // hand the lettuce something; returns grams grown
-  if(kind===want){s.combo++;s.right++;s.best=Math.max(s.best,s.combo);const n=20*mult(s);s.g+=n;return n}
+  if(kind===want){s.combo++;s.right++;s.cnt[kind]++;if(s.combo>=12)s.five++;s.best=Math.max(s.best,s.combo);const n=20*mult(s);s.g+=n;return n}
   s.combo=0;s.g+=2;return 2;
 }
 export const drop=s=>{const n=mult(s);s.g+=n;return n};
 export function bump(s){const n=Math.min(s.g,Math.max(10,Math.round(s.g*.06)));s.g-=n;s.combo=0;s.hearts--;return n}
 export function next(s){s.i++;s.pace[s.i]=s.g}
-// A steady but imperfect rival so there is always someone to beat.
-export function botRun(seed){
-  const T=makeTrack(seed),s=newState(),r=rng(seed+77);
-  for(const t of T){for(let k=0;k<4;k++)if(r()<.6)drop(s);give(s,r()<.86?t.want:(t.want+1)%3,t.want);if(r()<.03)bump(s);next(s)}
-  return s;
-}
 export const weight=g=>g<1000?Math.round(g)+' g':(g/1000).toFixed(2)+' kg';

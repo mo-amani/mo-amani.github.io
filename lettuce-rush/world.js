@@ -1,6 +1,6 @@
 // Everything you see except the runner: farm hall, crops, pickups, obstacles, and the light they stand in.
 import * as T from 'three';
-import {COLOR} from './sim.js';
+import {COLOR} from './sim.js?v=4';
 import {TEX,painted,rng} from './tex.js?v=3';
 import {vegGeo,shelfGeo,SKIN} from './veg.js?v=3';
 export const LANE=1.75,DL=23;
@@ -194,7 +194,7 @@ export function makeWorld(scene,R,cam,Q){
     track.clear();rowsT=days.map((d,i)=>{
       const g=new T.Group();g.position.z=-(i*DL+DL);
       const items=d.row.map((k,l)=>{const o=ITEM[k]();if(k===2)face(o,rayM,1.75);face(o,itemGl[k],k===2?2.6:1.9);o.position.set((l-1)*LANE,1.0,0);o.scale.setScalar(1.18);
-        if(i<4&&k===d.want){const b=new T.Mesh(beamG,beamM);b.position.y=-.9;o.add(b)}          // point out the right one at first
+        if((d.hint??i<4)&&k===d.want){const b=new T.Mesh(beamG,beamM);b.position.y=-.9;o.add(b)}          // point out the right one at first
         g.add(o,shade(1.15,1.15,(l-1)*LANE,0));return o});
       const walls=[[d.ob,.5],[d.ob2,.26]].filter(q=>q[0]).map(([ob,f])=>{const w=ob.map((k,l)=>{if(!k)return null;const o=(k==1?crate:tall).clone();o.rotation.y=k==1?.10*Math.sin(i*7+l):i*1.7*0+.25*Math.sin(i*5+l);o.position.set((l-1)*LANE,0,DL*f);g.add(o,shade(k==1?2.0:2.3,k==1?1.35:2.3,(l-1)*LANE,DL*f));return o});return{ob,at:DL*f,w}});
       const orbs=[0,1,2,3].map(k=>{const st=d.star&&k===1,o=st?mesh(starG,starM):mesh(orbG,orbM);face(o,st?starGl:orbGl,st?1.9:.62);

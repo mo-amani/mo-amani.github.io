@@ -11,7 +11,7 @@ Three free 3D games that run in the browser, on a computer or a phone. Nothing t
 | Game | What you do |
 |---|---|
 | [**Flash: King of the Canal**](https://muhamadamani.github.io/grachtenkat/) | Live as Flash the cat. Wake up on the sofa, slip out through the cat flap and explore a Dutch canal town through his eyes. |
-| [**Lettuce Rush**](https://muhamadamani.github.io/lettuce-rush/) | Pick your favourite vegetable, then dodge and jump through an indoor farm to grow it as big as you can. |
+| [**Lettuce Rush**](https://muhamadamani.github.io/lettuce-rush/) | Pick your favourite vegetable, then dodge and jump through ten levels of an indoor farm, each with its own goal and achievement. |
 | [**Hypha Rush**](https://muhamadamani.github.io/hypha-rush/) | Steer the growing tip of a fungus through dark soil and link every tree root before the sugar runs out. |
 
 All three are built with [Three.js](https://threejs.org). Scores and progress stay in your own browser.
