@@ -159,8 +159,14 @@ analytics:
 include:
   - .htaccess
   - _pages
-  - files
 exclude:
+  # Template samples and tools, kept in the repository but not on the website
+  - files
+  - talkmap
+  - markdown_generator
+  - scripts
+  - CONTRIBUTING.md
+  - docker-compose.yaml
   - "*.sublime-project"
   - "*.sublime-workspace"
   - .asset-cache
