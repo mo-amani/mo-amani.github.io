@@ -1,6 +1,6 @@
 # mo-amani.github.io
 
-The personal website of **Muhamad Amani**, computational engineer and postdoctoral researcher at TU Delft, working on topology optimisation, 3D printing and sustainable materials.
+The personal website of **Mo Amani**, postdoctoral researcher at TU Delft working on simulation, AI and advanced materials.
 
 **Visit:** [mo-amani.github.io](https://mo-amani.github.io) · [Google Scholar](https://scholar.google.com/citations?user=l0rNYxUAAAAJ&hl=en) · [ORCID](https://orcid.org/0000-0001-9647-3109) · [LinkedIn](https://www.linkedin.com/in/m-amani/)
 
@@ -23,7 +23,7 @@ All three are built with [Three.js](https://threejs.org). Scores and progress st
 | `_layouts/home.html` | The home page |
 | `assets/home/` | Home page styles, animations and fibre path data |
 | `papers/` | One page for each paper |
-| `sensiweld/` | SensiWeld page |
+| `sensiweld/` | SensiWeld project page |
 | `projects/` | Projects page with the vibe coding games |
 | `escape/` | A small 3D surprise |
 | `_pages/` | Other website pages |

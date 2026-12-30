@@ -9,9 +9,9 @@
 # Basic Site Settings
 locale                   : "en-US"
 site_theme               : "default"
-title                    : "🧑🏻‍🚀"
+title                    : "Mo Amani"
 title_separator          : "-"
-name                     : &name "Muhamad Amani"
+name                     : &name "Mo Amani"
 description              : &description ""
 url                      : https://mo-amani.github.io # the base hostname & protocol for your site e.g. "https://[your GitHub username].github.io" or if you already have some other page hosted on Github then use "https://[your GitHub username].github.io/[Your Repo Name]"
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
@@ -25,7 +25,7 @@ author:
   avatar           : "profile.png"
   name             : ""
   pronouns         : # example: "she/her"  
-  bio              : "Computational engineer and postdoctoral researcher at TU Delft."
+  bio              : "Postdoctoral researcher at TU Delft working on simulation, AI and advanced materials."
   location         : "Delft"
   employer         : "TU Delft"
   uri              : # URL
